@@ -18,6 +18,7 @@ struct SceneObject {
     glm::vec3 extraRotation = glm::vec3(0.0f);   // extra degrees added to rotation
     float     extraScale    = 1.0f;              // extra size multiplier
     glm::vec3 tint          = glm::vec3(1.0f);   // colour multiplier (1,1,1 = normal colours)
+    glm::vec3 screenTint    = glm::vec3(1.0f);   // NEW: colour multiplier for the screens only (models with a glow map)
     bool      fixedInPlace  = false;             // NEW: true = horror mode doesn't sway it (the room shell, objects made of 2 parts)
 };
 

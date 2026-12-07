@@ -75,6 +75,7 @@ void drawPlayer(Shader& shader) {
     model = glm::scale(model, glm::vec3(player.scale));                             // size
     shader.setMat4("model", model);
     shader.setVec3("tint", glm::vec3(1.0f));              // normal colours
+    shader.setVec3("screenTint", glm::vec3(1.0f));        // NEW: no screen colour either
     bindNoShine(shader);
     player.model->Draw(shader);
 }

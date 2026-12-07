@@ -36,6 +36,7 @@ void drawObject(const SceneObject& obj, Shader& shader) {
     if (!obj.model) return;                                   // no model loaded: nothing to draw
     shader.setMat4("model", objectMatrix(obj));               // this object's own model matrix
     shader.setVec3("tint", obj.tint);                         // its colour multiplier
+    shader.setVec3("screenTint", obj.screenTint);             // NEW: its screen-only colour multiplier
     bindNoShine(shader);                                      // default "not shiny"; models with a specular map override it
     obj.model->Draw(shader);                                  // draw all its meshes
 }
@@ -48,4 +49,5 @@ void resetObject(SceneObject& obj) {
     obj.extraRotation = glm::vec3(0.0f);
     obj.extraScale = 1.0f;
     obj.tint = glm::vec3(1.0f);
+    obj.screenTint = glm::vec3(1.0f);
 }

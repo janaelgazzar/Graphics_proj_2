@@ -40,9 +40,9 @@ void updateCamera() {
             distance -= 0.05f;                              // 5 cm closer
             behind = player.position - playerFront() * distance;
         }
-        // the closer it comes, the lower it goes (down to eye height), so it never looks straight down on the head
-        float height = EYE_HEIGHT + (scene.cameraHeight - EYE_HEIGHT) * (distance / scene.cameraDistance);
-        cameraPos = behind + glm::vec3(0.0f, height, 0.0f);   // behind the player, and up over the shoulder
+        // the height stays the same: if it changed with the distance, W/S near a wall would make the camera
+        // rise/sink while walking, which looks like the player moving up and down
+        cameraPos = behind + glm::vec3(0.0f, scene.cameraHeight, 0.0f);   // behind the player, and up over the shoulder
         cameraTarget = head + playerLookDir() * 2.0f;       // look a bit past the head (pitch still works)
     }
 }

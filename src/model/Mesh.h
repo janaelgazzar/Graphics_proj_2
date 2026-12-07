@@ -43,6 +43,8 @@ public:
     {
         unsigned int diffuseNr = 1;       // counts diffuse textures: texture_diffuse1, texture_diffuse2...
         unsigned int specularNr = 1;      // counts specular textures
+        unsigned int emissiveNr = 1;      // NEW: counts glow (screen mask) textures
+        bool hasEmissive = false;
 
         for (unsigned int i = 0; i < textures.size(); i++)
         {
@@ -53,10 +55,15 @@ public:
                 number = std::to_string(diffuseNr++);
             else if (name == "texture_specular")
                 number = std::to_string(specularNr++);
+            else if (name == "texture_emissive") {
+                number = std::to_string(emissiveNr++);
+                hasEmissive = true;
+            }
 
             shader.setInt(("material." + name + number), i);   // tell the sampler which unit to read
             glBindTexture(GL_TEXTURE_2D, textures[i].id);       // put the texture in that unit
         }
+        shader.setInt("hasEmissive", hasEmissive ? 1 : 0);  // NEW: tells lighting.frag if this mesh has a screen mask
         glActiveTexture(GL_TEXTURE0);                      // back to unit 0 for whatever draws next
 
         glBindVertexArray(VAO);                            // this mesh's vertex setup

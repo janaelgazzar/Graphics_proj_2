@@ -16,7 +16,8 @@ void loadSceneB(Scene& s) {
     s.sceneMin = glm::vec3(-3.36f, 0.0f, -2.56f);                   // whole room, for Top/Front/Side
     s.sceneMax = glm::vec3(3.36f, 2.45f, 2.56f);
     s.viewCutaway = glm::vec3(0.16f, 0.1f, 0.16f);                  // side: one wall, top: ceiling, front: door wall
-    s.spawn = glm::vec3(1.2f, 0.0f, 1.2f);                          // just inside the door
+    s.spawn = glm::vec3(0.6f, 0.0f, 1.2f);                          // just inside the door, 2.3 m from the sofa wall so the
+                                                                    // third person camera (2.2 m behind) has room and follows at once
     s.spawnYaw = 180.0f;                                            // looking at the bed (-X)
 
     // the models are already in metres and turned the right way, so rotation 0 and size 1
@@ -68,8 +69,9 @@ void loadSceneB(Scene& s) {
                                                colorAnim(glm::vec3(3.0f, 2.7f, 2.1f)), "Lamp"));        // 4. desk lamp turns on: the bulb glows and lights the room
     s.interactables.push_back(makeInteractable(cushion, s.objects[cushion], 1.4f, 30.0f, glm::vec3(-1.4f, 0.6f, 0.3f),
                                                scaleAnim(0.35f), "Cushion"));                              // 5. cushion puffs up 35% and back
-    s.interactables.push_back(makeInteractable(5, s.objects[5], 1.5f, 30.0f, glm::vec3(1.5f, 0.5f, 0.2f),
-                                               colorAnim(glm::vec3(1.0f, 0.2f, 0.2f)), "Heart monitor"));        // 6. heart monitor flashes red (alarm)
+    // camera ~2.3 m away and level with the monitor's middle, so the whole 1.3 m tall monitor fits in the view
+    s.interactables.push_back(makeInteractable(5, s.objects[5], 1.5f, 30.0f, glm::vec3(2.25f, 0.1f, 0.3f),
+                                               screenAlarmAnim(glm::vec3(2.5f, 0.15f, 0.15f)), "Heart monitor"));   // 6. heart monitor screens blink red (alarm)
 
     // Lighting matches the preview pictures (assets/models/sceneB/previews): neutral white room light.
     // (It used to be dim green; horror mode (H) still turns it dark, red and flickering.)

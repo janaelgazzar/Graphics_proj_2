@@ -3,7 +3,7 @@
 #include <glm/glm.hpp>
 #include "SceneObject.h"
 
-enum AnimType { ANIM_ROTATE, ANIM_TRANSLATE, ANIM_SCALE, ANIM_COLOR, ANIM_SWING, ANIM_LIFT };
+enum AnimType { ANIM_ROTATE, ANIM_TRANSLATE, ANIM_SCALE, ANIM_COLOR, ANIM_SWING, ANIM_LIFT, ANIM_SCREEN_ALARM };
 
 struct Animation {
     AnimType type = ANIM_ROTATE;
@@ -23,6 +23,7 @@ Animation scaleAnim(float extraSize);                         // grows and shrin
 Animation colorAnim(glm::vec3 color);                         // fades to a colour and back
 Animation swingAnim(float maxDegrees, glm::vec3 axis = glm::vec3(0, 1, 0));   // NEW: turns to maxDegrees and back (doors, lids)
 Animation liftAnim(glm::vec3 direction, float distance, float swingDegrees);    // NEW: picked up, turned a bit while held, put back
+Animation screenAlarmAnim(glm::vec3 color);                   // NEW: only the screens blink in a colour (alarm)
 
 void startAnimation(Animation& anim);                                  // play from the beginning
 void updateAnimation(Animation& anim, SceneObject& obj, float dt);     // move the object a bit (time-based)

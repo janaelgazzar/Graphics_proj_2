@@ -8,6 +8,7 @@ out vec4 FragColor;                        // the final pixel colour
 struct Material {
     sampler2D texture_diffuse1;            // the colour texture of the model (Mesh.h sets this name)
     sampler2D texture_specular1;           // the shine texture (black = not shiny)
+    sampler2D texture_emissive1;           // NEW: glow map, used only as a "where are the screens" mask
     float shininess;                       // how small and sharp the shiny spot is
 };
 
@@ -53,6 +54,8 @@ uniform PointLight pointLights[NR_POINT_LIGHTS];
 uniform SpotLight spotLight;
 uniform Material material;
 uniform vec3 tint;                         // NEW: multiplies the final colour (1,1,1 = no change), used by interactions
+uniform vec3 screenTint;                   // NEW: like tint, but only on the screens (where the glow map is bright)
+uniform int  hasEmissive;                  // NEW: 1 = this mesh has a glow map (Mesh.h sets it)
 
 vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir);
 vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
@@ -71,6 +74,10 @@ void main()
         result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
     result += CalcSpotLight(spotLight, norm, FragPos, viewDir);       // 3. spot light
 
+    if (hasEmissive == 1) {                            // NEW: colour only the screens (glow map bright there, black elsewhere)
+        float screen = step(0.1, texture(material.texture_emissive1, TexCoords).r);
+        result = mix(result, result * screenTint, screen);
+    }
     FragColor = vec4(result * tint, 1.0);              // apply the tint, alpha 1 = solid
 }
 

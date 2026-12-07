@@ -56,6 +56,14 @@ Animation liftAnim(glm::vec3 direction, float distance, float swingDegrees) {
     return a;
 }
 
+// NEW: like colorAnim, but only the screens change colour (screenTint), and they blink on/off like an alarm
+Animation screenAlarmAnim(glm::vec3 color) {
+    Animation a;
+    a.type = ANIM_SCREEN_ALARM;
+    a.color = color;
+    return a;
+}
+
 void startAnimation(Animation& anim) {
     anim.time = 0.0f;                             // from the beginning
     anim.playing = true;
@@ -83,6 +91,10 @@ void updateAnimation(Animation& anim, SceneObject& obj, float dt) {
     else if (anim.type == ANIM_LIFT) {                                // NEW: lifted, turned a bit while held, put back
         obj.offset = anim.direction * (anim.amount * wave);
         obj.extraRotation.y = anim.swing * std::sin(t * 3.0f) * wave;
+    }
+    else if (anim.type == ANIM_SCREEN_ALARM) {                        // NEW: screens blink red ~2.5 times a second
+        float blink = (std::sin(t * 2.0f * 3.14159f * 2.5f) > 0.0f) ? 1.0f : 0.0f;   // on/off
+        obj.screenTint = glm::mix(glm::vec3(1.0f), anim.color, wave * blink);
     }
 
     if (anim.time >= anim.duration)               // played long enough

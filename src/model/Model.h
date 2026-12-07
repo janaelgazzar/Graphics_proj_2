@@ -125,6 +125,9 @@ private:
         textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
         std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
         textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
+        // NEW: glow map (map_Ke in the .mtl). Only used as a mask: it marks screens, so an interaction can colour just them
+        std::vector<Texture> emissiveMaps = loadMaterialTextures(material, aiTextureType_EMISSIVE, "texture_emissive");
+        textures.insert(textures.end(), emissiveMaps.begin(), emissiveMaps.end());
 
         // NEW: no diffuse image (material has none, or the file is missing) -> use the material's colour (Kd in the .mtl)
         // as a 1x1 texture. Without this the mesh would sample whatever texture the previous mesh left bound.

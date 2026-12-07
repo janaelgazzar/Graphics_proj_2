@@ -11,13 +11,16 @@ void loadSceneA(Scene& s) {
 
     // the corridor model brings its own floor, walls and ceiling, so no initGround here.
     // Inside it spans x -1.7..1.7, z -10..10, ceiling at y 3.0. Floor at y = 0.
-    s.objects.push_back(makeObject(getModel("corridor"), glm::vec3(0.0f), 0.0f, 1.0f));      // [0]
+    // floorY -0.05: the model's lowest point is the underside of its floor slab (5 cm below the floor), so without it
+    // the whole corridor was lifted 5 cm and the wheels of the wheelchair/stretcher sank into the floor
+    s.objects.push_back(makeObject(getModel("corridor"), glm::vec3(0.0f), 0.0f, 1.0f, -0.05f));      // [0]
     s.objects[0].fixedInPlace = true;                               // horror mode must not swing the walls
     s.bounds = { -1.4f, 1.4f, -9.6f, 9.6f };                        // a bit inside the walls
     s.sceneMin = glm::vec3(-1.9f, 0.0f, -10.2f);                    // whole corridor, for Top/Front/Side
     s.sceneMax = glm::vec3(1.9f, 3.05f, 10.2f);
     s.viewCutaway = glm::vec3(0.22f, 0.1f, 0.22f);                  // side: one wall, top: ceiling, front: end wall
-    s.spawn = glm::vec3(0.0f, 0.0f, 8.5f);                          // start of the corridor
+    s.spawn = glm::vec3(0.0f, 0.0f, 6.0f);                          // start of the corridor, 3.6 m from the end wall so the
+                                                                    // third person camera (3.5 m behind) has room and follows at once
     s.spawnYaw = -90.0f;                                            // looking down the corridor (-Z) at the EXIT doors
 
     // objects: makeObject(model, position (x, ignored, z), turn around Y in degrees, size)
