@@ -1,0 +1,12 @@
+Assimp = the library that loads .obj / .fbx models (new in Project 2).
+
+Your Model Loading lab got it in one of two ways, use the same one:
+ a) The lab Template has a vcpkg.json with "assimp" in it -> vcpkg installs it.
+    With CMake you then use find_package(assimp CONFIG REQUIRED) and link assimp::assimp
+    (run CMake with the vcpkg toolchain file).
+ b) The lab PDF way: build Assimp from source with Visual Studio's CMake support, then copy
+    include/, the .lib and the .dll into this folder (same pattern as GLAD).
+    Remember the .dll must sit next to the .exe when you run.
+ c) Or put the Assimp source here and use add_subdirectory(external/assimp) like glfw/freetype.
+
+The other folders in external/ were copied from Project 1 without changes.

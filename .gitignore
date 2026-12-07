@@ -1,0 +1,15 @@
+# Build output (compiled .obj files live in these folders, so *.obj is NOT ignored:
+# .obj is also the 3D model format in assets/models)
+build/
+out/
+*.exe
+*.o
+
+# Editors (keep .vscode/launch.json so F5 works for everyone)
+.vs/
+.vscode/*
+!.vscode/launch.json
+*.user
+*.suo
+.DS_Store
+CMakeSettings.json
