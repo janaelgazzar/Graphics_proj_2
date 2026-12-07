@@ -1,10 +1,9 @@
+#pragma once
 // Text.h
-//
-// WHAT GOES HERE:
-//   Copy from Project 1.
-//
-// WHY:
-//   For button labels (Top/Front/Side/Perspective) and 'Press E'.
-//
-// LEARN IT FROM:
-//   Project 1 Text.h - fonts from the text lab zip (Roboto/Cousine) - learnopengl.com/In-Practice/Text-Rendering
+// FROM: Project 1 Text.h (same three functions)
+#include <string>
+#include <glm/glm.hpp>
+
+void initText(const char* fontPath, int pixelSize);   // load the font once at startup
+void drawText(const std::string& text, float x, float y, float scale, glm::vec4 color);   // x, y = bottom-left of the text
+float textWidth(const std::string& text, float scale);   // how wide a word will be (to centre it)

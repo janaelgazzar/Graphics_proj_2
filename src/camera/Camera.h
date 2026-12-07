@@ -1,11 +1,18 @@
-// Camera.h
-//
-// WHAT GOES HERE:
-//   enum Mode { FIRST_PERSON, THIRD_PERSON }; position, target, up; fov; shakeOffset;
-//   getView(), getProjection(aspect).
-//
-// WHY:
-//   Requirement: 2 camera types attached to the player. The camera no longer reads keys itself; it reads the player.
-//
-// LEARN IT FROM:
-//   lab camera.h - Lab 4 - learnopengl.com/Getting-started/Camera
+#pragma once
+// Camera.h: the camera is attached to the player. Two modes: first person (eyes) and third person (behind/above).
+#include <glm/glm.hpp>
+
+enum CameraMode { FIRST_PERSON, THIRD_PERSON };
+
+extern CameraMode cameraMode;      // which of the two modes is on
+extern glm::vec3 cameraPos;        // where the eye is (used for lighting viewPos too)
+extern glm::vec3 cameraTarget;     // the point the eye looks at
+extern glm::vec3 cameraUp;         // which way is "up" on screen (changes only in the Top view)
+extern glm::vec3 shakeOffset;      // added to the eye for the horror camera shake (0 = no shake)
+extern bool useOrtho;              // true in the Top/Front/Side views (orthographic projection, Lab 4)
+extern glm::vec2 orthoNeed;        // half width / half height of the area that must fit on screen in ortho
+
+void toggleCameraMode();                       // first person <-> third person
+void updateCamera();                           // follow the player (call after the player moved)
+glm::mat4 getViewMatrix();                     // lookAt(eye, target, up)
+glm::mat4 getProjectionMatrix(float aspect);   // perspective, or ortho in the Top/Front/Side views

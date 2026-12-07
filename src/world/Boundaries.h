@@ -1,10 +1,10 @@
-// Boundaries.h
-//
-// WHAT GOES HERE:
-//   Declare minX, maxX, minZ, maxZ and clamp(glm::vec3& pos) -> bool hitWall.
-//
-// WHY:
-//   Requirement: the player cannot leave the scene left/right/forward/backward.
-//
-// LEARN IT FROM:
-//   Lab 4 uses glm::clamp the same way for fov
+#pragma once
+// Boundaries.h: invisible walls. The player can't go past minX/maxX (left/right) or minZ/maxZ (forward/back)
+#include <glm/glm.hpp>
+
+struct Boundaries {
+    float minX = -10.0f, maxX = 10.0f;   // left / right walls
+    float minZ = -10.0f, maxZ = 10.0f;   // back / front walls
+};
+
+bool clampToBounds(const Boundaries& b, glm::vec3& pos);   // pushes pos back inside, returns true if it hit a wall

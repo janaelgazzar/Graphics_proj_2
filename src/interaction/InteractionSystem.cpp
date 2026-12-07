@@ -1,12 +1,65 @@
 // InteractionSystem.cpp
-//
-// WHAT GOES HERE:
-//   Every frame: loop over the current scene's interactables, keep the closest one where canInteract() is true
-//   -> HUD shows 'Press E'. On keyPressed(E) with a candidate: start its animation + CameraTransition, block
-//   player movement. When the animation finishes: reset the object, camera returns, movement unblocked.
-//
-// WHY:
-//   Requirement: pressing E outside range must do nothing; after interaction everything goes back to normal.
-//
-// LEARN IT FROM:
-//   Lab 3 (one-shot key press) - Project 1 Game update flow
+// FROM: Lab 3 / Project 1 (a one-shot key press: keyPressed(E) fires once per press)
+// NEW: the flow candidate -> E -> animation + camera flight -> reset + camera back
+#include "InteractionSystem.h"
+#include "Interactable.h"
+#include "CameraTransition.h"
+#include "CameraViews.h"
+#include "Input.h"
+#include "Config.h"
+#include "Sound.h"
+
+int candidateInteractable = -1;
+int activeInteractable = -1;
+
+bool interactionBusy() {
+    return activeInteractable != -1;
+}
+
+void updateInteractions(float dt, Scene& scene) {
+    if (activeInteractable == -1) {                              // ---- nothing playing: look for a candidate ----
+        candidateInteractable = -1;
+        float best = 1e9f;                                       // closest distance so far (start huge)
+        for (int i = 0; i < (int)scene.interactables.size(); i++) {
+            Interactable& it = scene.interactables[i];
+            if (it.objectIndex >= (int)scene.objects.size()) continue;   // safety: bad index
+            SceneObject& obj = scene.objects[it.objectIndex];
+            if (canInteract(it, obj) && distanceToPlayer(obj) < best) {  // in range AND in view, and closer
+                best = distanceToPlayer(obj);
+                candidateInteractable = i;                               // remember the closest one
+            }
+        }
+        if (keyPressed(KEY_INTERACT) && candidateInteractable != -1) {   // E only works with a candidate
+            activeInteractable = candidateInteractable;
+            Interactable& it = scene.interactables[activeInteractable];
+            startAnimation(it.anim);                             // the object starts moving
+            setView(VIEW_NORMAL);                                // leave Top/Front/Side
+            startCameraTransition(it.camPos, it.camTarget);      // camera flies to the object's spot
+            playSoundEffect(SOUND_INTERACT);
+        }
+        return;                                                  // E outside range: nothing happens
+    }
+
+    // ---- an interaction is playing ----
+    Interactable& it = scene.interactables[activeInteractable];
+    SceneObject& obj = scene.objects[it.objectIndex];
+    updateAnimation(it.anim, obj, dt);                           // animate while the camera flies and holds
+
+    if (!it.anim.playing && camPhase == CAM_HOLDING) {           // animation done and the camera arrived
+        resetObject(obj);                                        // back to its initial state (required)
+        returnCamera();                                          // camera flies back
+    }
+    if (!it.anim.playing && camPhase == CAM_IDLE)                // camera is home again
+        activeInteractable = -1;                                 // normal navigation
+}
+
+void cancelInteraction(Scene& scene) {
+    if (activeInteractable != -1) {
+        Interactable& it = scene.interactables[activeInteractable];
+        it.anim.playing = false;                                 // stop the animation
+        resetObject(scene.objects[it.objectIndex]);              // object back to normal
+    }
+    activeInteractable = -1;
+    candidateInteractable = -1;
+    cancelCameraTransition();                                    // camera back at once
+}

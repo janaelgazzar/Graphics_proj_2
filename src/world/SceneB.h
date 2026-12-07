@@ -1,10 +1,5 @@
-// SceneB.h
-//
-// WHAT GOES HERE:
-//   Room 2 class (rename).
-//
-// WHY:
-//   Requirement: two different rooms.
-//
-// LEARN IT FROM:
-//   -
+#pragma once
+// SceneB.h: room 2 (rename it to your room's name once you pick the theme)
+#include "Scene.h"
+
+void loadSceneB(Scene& s);   // fill in room 2's objects, lights, walls, start point

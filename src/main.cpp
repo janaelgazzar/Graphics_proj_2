@@ -1,63 +1,66 @@
-// main.cpp
-//
-// STEP 1 (build check): opens a GL 3.3 core window, clears it every frame, and makes one
-// Assimp::Importer to prove Assimp links and its .dll loads. Later this file grows into:
-//   framebuffer resize callback -> Game -> loop: deltaTime -> input -> game.update(dt) -> game.render()
-//
-// LEARN IT FROM:
-//   Lab 1 template main.cpp - Model Loading lab main.cpp (glEnable(GL_DEPTH_TEST)) - Project 1 main.cpp
+// main.cpp: same skeleton as Project 1 main.cpp and Lab 1. Only new thing: the depth test (needed in 3D).
+// FROM: Lab 1 main.cpp (glfwInit, window hints, create window, glad, glViewport)
+// FROM: Project 1 main.cpp (same code with comments, OpenGL 3.3 instead of the labs' 4.3, the game loop order)
+#include <glad/glad.h>           // must come before GLFW; finds the OpenGL functions on this computer
+#include <GLFW/glfw3.h>          // window + keyboard
+#include <iostream>              // error messages
+#include "Config.h"
+#include "GameTime.h"
+#include "Input.h"
+#include "Game.h"
+#include "Sound.h"
 
-#include <glad/glad.h>
-#include <GLFW/glfw3.h>
-#include <assimp/Importer.hpp>
-#include <iostream>
-
-static void framebufferSizeCallback(GLFWwindow*, int width, int height) {
-    glViewport(0, 0, width, height);
+void framebufferSizeCallback(GLFWwindow* window, int width, int height) {   // GLFW calls this when the window is resized
+    glViewport(0, 0, width, height);                                         // draw on the whole new window
 }
 
 int main() {
-    if (!glfwInit()) {
-        std::cerr << "Failed to init GLFW\n";
-        return -1;
-    }
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    glfwInit();                                                      // turn GLFW on
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);                   // OpenGL 3.3 ...
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);   // ... core profile (project rule)
 #ifdef __APPLE__
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);             // required on Mac
 #endif
 
-    GLFWwindow* window = glfwCreateWindow(1280, 720, "Project 2 - 3D World", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(SCREEN_W, SCREEN_H, "Project 2 - 3D World", nullptr, nullptr);   // open the window
     if (!window) {
-        std::cerr << "Failed to create window\n";
+        std::cout << "Failed to create window" << std::endl;
         glfwTerminate();
         return -1;
     }
-    glfwMakeContextCurrent(window);
-    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback);
+    glfwMakeContextCurrent(window);                                  // draw into this window
+    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback); // run the function above on resize
 
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
-        std::cerr << "Failed to init GLAD\n";
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {       // glad finds all OpenGL commands
+        std::cout << "Failed to load GLAD" << std::endl;
         return -1;
     }
 
-    Assimp::Importer importer;  // build check only: fails to link/run if Assimp isn't set up
-    std::cout << "OpenGL " << glGetString(GL_VERSION) << " | Assimp OK\n";
+    int w, h;
+    glfwGetFramebufferSize(window, &w, &h);                          // real pixel size (Mac Retina is bigger)
+    glViewport(0, 0, w, h);
 
-    glEnable(GL_DEPTH_TEST);
+    // FROM: Lab 4 Lab4Camera.cpp main() and Model Loading main.cpp (glEnable(GL_DEPTH_TEST))
+    glEnable(GL_DEPTH_TEST);                                         // 3D: near things hide far things
 
-    while (!glfwWindowShouldClose(window)) {
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-            glfwSetWindowShouldClose(window, true);
+    initInput(window);                                               // start reading keys
+    initGame();                                                      // shader, models, scenes
 
-        glClearColor(0.05f, 0.05f, 0.08f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // FROM: Project 1 main.cpp (loop: time -> input -> update -> draw -> swap -> poll)
+    while (!glfwWindowShouldClose(window)) {                         // every loop = one frame
+        updateTime();                                                // deltaTime for this frame
+        updateInput();                                               // read keyboard + mouse
+        updateGame(deltaTime);                                       // move things
 
-        glfwSwapBuffers(window);
-        glfwPollEvents();
+        glfwGetFramebufferSize(window, &w, &h);                      // window may have been resized
+        drawGame(w, h);                                              // draw everything
+
+        glfwSwapBuffers(window);                                     // show the new frame
+        glfwPollEvents();                                            // let GLFW check for key presses / closing
     }
 
-    glfwTerminate();
+    shutdownSound();                                                 // stop the sound system (Project 1)
+    glfwTerminate();                                                 // close the window and free memory
     return 0;
 }

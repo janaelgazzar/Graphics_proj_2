@@ -1,11 +1,7 @@
-// ModelLibrary.h
-//
-// WHAT GOES HERE:
-//   Declare: load(name, path), get(name) -> Model&. Stores std::map<string, Model>.
-//
-// WHY:
-//   The lab creates 'Model ourModel(...)' once BEFORE the render loop and never inside it. With 16+ models you
-//   want one place that does that, and it lets you warn if a name is used twice (rule: no repeated models).
-//
-// LEARN IT FROM:
-//   Model Loading PDF 'Model Rendering' (load before the loop)
+#pragma once
+// ModelLibrary.h: loads every model ONCE before the game loop (the lab rule) and gives each a name
+#include <string>
+#include "Model.h"
+
+void loadAllModels();                       // call once in initGame, after the OpenGL window exists
+Model* getModel(const std::string& name);   // get a loaded model by name (nullptr if it doesn't exist)

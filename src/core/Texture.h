@@ -1,11 +1,9 @@
-// Texture.h
-//
-// WHAT GOES HERE:
-//   Declare: unsigned int loadTexture(path, repeat = true) that returns a GL texture id.
-//
-// WHY:
-//   Models get their textures through model.h (TextureFromFile), but things you build yourself, like the ground
-//   and the button images, still need a texture. Requirement: EVERY model textured, flat colours are not enough.
-//
-// LEARN IT FROM:
-//   Lab 5 'Textures (recap)' page - learnopengl.com/Getting-started/Textures
+#pragma once
+// Texture.h: load one image into an OpenGL texture (for things that are not models, like the floor)
+// learnopengl.com/Getting-started/Textures
+class Shader;                                                // "a Shader class exists" (full code in Shader.h)
+
+unsigned int loadTexture(const char* path);                  // returns the texture id, or 0 if the file is missing
+unsigned int makeCheckerTexture(float r, float g, float b);  // backup texture made in code (like Lab 5 makeContainerTexture)
+unsigned int blackTexture();                                 // 1x1 black texture = "no shine" (made once, reused)
+void bindNoShine(Shader& shader);                            // put the black texture in the specular slot before drawing

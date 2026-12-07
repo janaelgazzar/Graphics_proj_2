@@ -18,9 +18,10 @@ Theme: [choose: museum / house / town / ...]. Room 1 = SceneA, Room 2 = SceneB (
 | Arrow keys | turn view left/right/up/down |
 | E | interact with nearest object (only inside its range + angle) |
 | 1 / 2 | switch to Scene A / Scene B (any time, any order) |
-| ? ? ? ? (+ mouse) | Top / Front / Side / Perspective buttons |
-| ? | horror mode on/off |
-| ? | change light colours/intensity |
+| T / F / G / P (or click) | Top / Front / Side / Perspective buttons (P in normal view = first ↔ third person) |
+| H | horror mode on/off |
+| + / − (hold) | lamps brighter / dimmer |
+| Esc | pause menu (volume, music/effects on-off, continue, quit) |
 
 ## Folder map (Project 1 → Project 2)
 | Project 1 | Project 2 | What's in it |

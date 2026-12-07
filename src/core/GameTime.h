@@ -1,11 +1,8 @@
+#pragma once
 // GameTime.h  (not Time.h: on Windows that name hides the system <time.h> and breaks the build)
-//
-// WHAT GOES HERE:
-//   Declare deltaTime and totalTime (floats) and update().
-//
-// WHY:
-//   Requirement: 'Movement must be time-based'. Animations, camera moves, horror shake and light flicker all
-//   use these two numbers.
-//
-// LEARN IT FROM:
-//   Lab 4 / Lab 5: deltaTime = currentFrame - lastFrame - learnopengl.com/Getting-started/Camera ('Walk around')
+// deltaTime = seconds since the last frame, so movement is the same speed on every computer (Lab 4 deltaTime)
+
+extern float deltaTime;   // seconds the last frame took (multiply every speed by this)
+extern float totalTime;   // seconds since the game started (used for animations, flicker, sin waves)
+
+void updateTime();        // call once at the start of every frame

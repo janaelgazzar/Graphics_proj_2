@@ -1,11 +1,21 @@
-// Interactable.h
-//
-// WHAT GOES HERE:
-//   SceneObject* object; float range; float maxAngleDeg; glm::vec3 camPos, camTarget; Animation anim.
-//
-// WHY:
-//   Requirement: 'Each object must have its own interaction range and camera position, defined by a specific
-//   distance and viewing angle'. One struct per interactive object = 4 instances total.
-//
-// LEARN IT FROM:
-//   -
+#pragma once
+// Interactable.h: one interactive object with its OWN range, viewing angle, camera spot and animation
+#include <glm/glm.hpp>
+#include "SceneObject.h"
+#include "Animations.h"
+
+struct Interactable {
+    int objectIndex = 0;          // which object in scene.objects (an index, so it stays valid if the list grows)
+    float range = 3.0f;           // how close the player must be (units)
+    float maxAngleDeg = 30.0f;    // how far off-centre the object may be in the player's view (degrees)
+    glm::vec3 camPos;             // where the camera flies to
+    glm::vec3 camTarget;          // what the camera looks at there
+    Animation anim;               // what happens to the object
+};
+
+// cameraOffset = where the camera goes, measured from the object's centre (e.g. (0, 1, 2.5) = above and in front)
+Interactable makeInteractable(int objectIndex, const SceneObject& obj, float range, float maxAngleDeg,
+                              glm::vec3 cameraOffset, Animation anim);
+glm::vec3 objectCentre(const SceneObject& obj);                    // middle of the object (from its bounding box)
+float distanceToPlayer(const SceneObject& obj);                    // distance on the floor (ignores height)
+bool canInteract(const Interactable& it, const SceneObject& obj);  // close enough AND facing it?

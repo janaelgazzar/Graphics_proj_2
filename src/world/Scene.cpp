@@ -1,10 +1,9 @@
-// Scene.cpp
-//
-// WHAT GOES HERE:
-//   update: animations; draw: ground, then every object (each sets its own model matrix).
-//
-// WHY:
-//   Keeps SceneA/SceneB short: they only fill in data.
-//
-// LEARN IT FROM:
-//   -
+// Scene.cpp: shared drawing code for both rooms
+// FROM: Lab 5 6_multiple_lights.cpp render loop (a for loop that draws every object with its own model matrix)
+#include "Scene.h"
+
+void drawScene(Scene& scene, Shader& shader) {
+    drawGround(scene.ground, shader);                   // floor first
+    for (SceneObject& obj : scene.objects)              // then every object, each with its own model matrix
+        drawObject(obj, shader);
+}

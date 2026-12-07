@@ -1,17 +1,121 @@
+#version 330 core
 // lighting.frag
-//
-// WHAT GOES HERE:
-//   struct Material { sampler2D texture_diffuse1; sampler2D texture_specular1; float shininess; };
-//   structs DirLight, PointLight, SpotLight; uniform dirLight, pointLights[NR_POINT_LIGHTS], spotLight, viewPos, tint.
-//   CalcDirLight / CalcPointLight / CalcSpotLight (one function per type, Lab 5 ch.6), add results,
-//   then FragColor = vec4(result * tint, 1.0).
-//
-// WHY:
-//   Requirement: 'Lighting must be calculated in your shaders' + 3 types visible on textured models.
-//   The sampler names MUST be material.texture_diffuse1 / material.texture_specular1 because mesh.h sets those names.
-//   (The lab model.frag used a bare texture_diffuse1; that only worked because unit 0 is the default.)
-//   If a model has no specular map, the specular sampler reads black = no shine, which is fine.
-//
-// LEARN IT FROM:
-//   Lab 5 ch.4 lighting maps + ch.5 + ch.6 6_multiple_lights.cpp fragment shader + lab model.frag
-//   learnopengl.com/Lighting/Multiple-lights
+// FROM: Lab 5 6_multiple_lights.cpp lightingFS (structs, CalcDirLight, CalcPointLight, CalcSpotLight, main: same code)
+// FROM: Model Loading lab mesh.h (the sampler names material.texture_diffuse1 / texture_specular1)
+// NEW: the tint uniform at the end; NR_POINT_LIGHTS is 2 instead of the lab's 4
+out vec4 FragColor;                        // the final pixel colour
+
+struct Material {
+    sampler2D texture_diffuse1;            // the colour texture of the model (Mesh.h sets this name)
+    sampler2D texture_specular1;           // the shine texture (black = not shiny)
+    float shininess;                       // how small and sharp the shiny spot is
+};
+
+struct DirLight {                          // like the sun/moon: same direction everywhere, no position
+    vec3 direction;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+};
+
+struct PointLight {                        // like a lamp: has a position, gets weaker with distance
+    vec3 position;
+    float constant;                        // attenuation numbers (Lab 5 table)
+    float linear;
+    float quadratic;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+};
+
+struct SpotLight {                         // like a flashlight: position + direction + cone
+    vec3 position;
+    vec3 direction;
+    float cutOff;                          // cos of the inner cone angle (full brightness inside)
+    float outerCutOff;                     // cos of the outer cone angle (fades to 0 here)
+    float constant;
+    float linear;
+    float quadratic;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
+};
+
+#define NR_POINT_LIGHTS 2                  // must match NR_POINT_LIGHTS in Lights.h
+
+in vec3 FragPos;                           // from lighting.vert
+in vec3 Normal;
+in vec2 TexCoords;
+
+uniform vec3 viewPos;                      // camera position (for the shiny highlight)
+uniform DirLight dirLight;
+uniform PointLight pointLights[NR_POINT_LIGHTS];
+uniform SpotLight spotLight;
+uniform Material material;
+uniform vec3 tint;                         // NEW: multiplies the final colour (1,1,1 = no change), used by interactions
+
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir);
+vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
+vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir);
+
+void main()
+{
+    vec3 norm = normalize(Normal);                     // normals must be length 1
+    vec3 viewDir = normalize(viewPos - FragPos);       // from this pixel towards the camera
+
+    vec3 result = CalcDirLight(dirLight, norm, viewDir);              // 1. directional light
+    for (int i = 0; i < NR_POINT_LIGHTS; i++)                         // 2. point lights
+        result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
+    result += CalcSpotLight(spotLight, norm, FragPos, viewDir);       // 3. spot light
+
+    FragColor = vec4(result * tint, 1.0);              // apply the tint, alpha 1 = solid
+}
+
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir)
+{
+    vec3 lightDir = normalize(-light.direction);                     // direction TOWARDS the light
+    float diff = max(dot(normal, lightDir), 0.0);                    // diffuse: facing the light = bright
+    vec3 reflectDir = reflect(-lightDir, normal);                    // light bouncing off the surface
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);   // specular: shiny spot
+    vec3 ambient  = light.ambient  * vec3(texture(material.texture_diffuse1, TexCoords));
+    vec3 diffuse  = light.diffuse  * diff * vec3(texture(material.texture_diffuse1, TexCoords));
+    vec3 specular = light.specular * spec * vec3(texture(material.texture_specular1, TexCoords));
+    return (ambient + diffuse + specular);
+}
+
+vec3 CalcPointLight(PointLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
+{
+    vec3 lightDir = normalize(light.position - fragPos);             // from this pixel towards the lamp
+    float diff = max(dot(normal, lightDir), 0.0);
+    vec3 reflectDir = reflect(-lightDir, normal);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    float distance = length(light.position - fragPos);               // farther = darker
+    float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
+    vec3 ambient  = light.ambient  * vec3(texture(material.texture_diffuse1, TexCoords));
+    vec3 diffuse  = light.diffuse  * diff * vec3(texture(material.texture_diffuse1, TexCoords));
+    vec3 specular = light.specular * spec * vec3(texture(material.texture_specular1, TexCoords));
+    ambient  *= attenuation;
+    diffuse  *= attenuation;
+    specular *= attenuation;
+    return (ambient + diffuse + specular);
+}
+
+vec3 CalcSpotLight(SpotLight light, vec3 normal, vec3 fragPos, vec3 viewDir)
+{
+    vec3 lightDir = normalize(light.position - fragPos);
+    float diff = max(dot(normal, lightDir), 0.0);
+    vec3 reflectDir = reflect(-lightDir, normal);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    float distance = length(light.position - fragPos);
+    float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
+    float theta = dot(lightDir, normalize(-light.direction));        // how far from the centre of the cone
+    float epsilon = light.cutOff - light.outerCutOff;                // width of the soft edge
+    float intensity = clamp((theta - light.outerCutOff) / epsilon, 0.0, 1.0);   // 1 inside, 0 outside, smooth between
+    vec3 ambient  = light.ambient  * vec3(texture(material.texture_diffuse1, TexCoords));
+    vec3 diffuse  = light.diffuse  * diff * vec3(texture(material.texture_diffuse1, TexCoords));
+    vec3 specular = light.specular * spec * vec3(texture(material.texture_specular1, TexCoords));
+    ambient  *= attenuation * intensity;
+    diffuse  *= attenuation * intensity;
+    specular *= attenuation * intensity;
+    return (ambient + diffuse + specular);
+}
