@@ -1,0 +1,66 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl Black_Plastic
+Ns 0.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd corridor_Black_Plastic_gen.png
+
+newmtl FloorTiles
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -o 1.2 1.7 0 FloorTiles_baseColor.png
+map_Bump -o 1.2 1.7 0 -bm 1.000000 FloorTiles_normal.png
+
+newmtl Frozen_white_metal
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 14.8 14.8 1 Frozen_white_metal_baseColor.jpeg
+map_Bump -s 14.8 14.8 1 -bm 1.000000 Frozen_white_metal_normal.jpeg
+
+newmtl Material.001
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd Material.001_baseColor.jpeg
+map_Bump -bm 1.000000 Material.001_normal.jpeg
+
+newmtl Material.006
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 10.000000 10.000000 10.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd corridor_Material_006_gen.png
+
+newmtl Plaster_0
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 15 15 1 Plaster_baseColor.jpeg
+map_Bump -s 15 15 1 -bm 1.000000 Plaster_normal.jpeg

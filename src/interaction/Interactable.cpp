@@ -14,14 +14,17 @@ glm::vec3 objectCentre(const SceneObject& obj) {
 }
 
 Interactable makeInteractable(int objectIndex, const SceneObject& obj, float range, float maxAngleDeg,
-                              glm::vec3 cameraOffset, Animation anim) {
+                              glm::vec3 cameraOffset, Animation anim, const std::string& name) {
     Interactable it;
     it.objectIndex = objectIndex;
     it.range = range;
     it.maxAngleDeg = maxAngleDeg;
     it.camTarget = objectCentre(obj);                 // the camera looks at the middle of the object
+    if (anim.type == ANIM_LIFT)                       // NEW: a lifted object: look at where it will be held instead
+        it.camTarget += anim.direction * anim.amount;
     it.camPos = it.camTarget + cameraOffset;          // from this spot (close, so the object fills most of the view)
     it.anim = anim;
+    it.name = name;
     return it;
 }
 

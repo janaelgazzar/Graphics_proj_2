@@ -24,15 +24,12 @@ static unsigned int uploadTexture(unsigned char* data, int width, int height, GL
 unsigned int loadTexture(const char* path) {
     // no stbi_set_flip_vertically_on_load: models use aiProcess_FlipUVs instead, keep both the same
     int width, height, channels;
-    unsigned char* data = stbi_load(path, &width, &height, &channels, 0);   // read the image file
+    unsigned char* data = stbi_load(path, &width, &height, &channels, 4);   // read the image file, always as RGBA (see Model.h)
     if (!data) {
         std::cout << "Texture failed to load: " << path << std::endl;
         return 0;                                  // 0 = "no texture", the caller can use a backup
     }
-    GLenum format = GL_RGB;                        // pick the format from the number of channels
-    if (channels == 1) format = GL_RED;
-    else if (channels == 4) format = GL_RGBA;
-    unsigned int id = uploadTexture(data, width, height, format);
+    unsigned int id = uploadTexture(data, width, height, GL_RGBA);
     stbi_image_free(data);                         // free the CPU copy
     return id;
 }
@@ -51,6 +48,12 @@ unsigned int makeCheckerTexture(float r, float g, float b) {
             p[2] = (unsigned char)(b * shade * 255);         // blue
         }
     return uploadTexture(data, size, size, GL_RGB);
+}
+
+// NEW: a 1x1 texture of one colour, for model parts that have a colour in the .mtl but no image
+unsigned int makeColourTexture(float r, float g, float b) {
+    unsigned char data[3] = { (unsigned char)(r * 255), (unsigned char)(g * 255), (unsigned char)(b * 255) };   // one pixel
+    return uploadTexture(data, 1, 1, GL_RGB);
 }
 
 // NEW: a black "no shine" texture, so a model without a specular map doesn't borrow the previous model's one

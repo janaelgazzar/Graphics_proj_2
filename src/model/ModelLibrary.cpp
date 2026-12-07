@@ -68,7 +68,7 @@ static const float CUBE_VERTICES[] = {
 
 // NEW: turns the cube numbers above into a Model (one Mesh with a checkerboard texture), so a test cube
 // works everywhere a loaded model does
-static Model* makeCubeModel(glm::vec3 colour) {
+[[maybe_unused]] static Model* makeCubeModel(glm::vec3 colour) {   // test cube, not used now the real models are in
     std::vector<Vertex> vertices;
     std::vector<unsigned int> indices;
     for (int i = 0; i < 36; i++) {                                     // 36 vertices = 12 triangles
@@ -92,23 +92,37 @@ static Model* makeCubeModel(glm::vec3 colour) {
 }
 
 void loadAllModels() {
-    // TEST models only, to check everything works before the real models arrive. Remove them later.
-    loadModel("test_backpack", ASSET_DIR "models/_test/backpack/backpack.obj");
-    addModel("test_cube_red",    makeCubeModel(glm::vec3(0.8f, 0.2f, 0.2f)));
-    addModel("test_cube_blue",   makeCubeModel(glm::vec3(0.2f, 0.3f, 0.8f)));
-    addModel("test_cube_yellow", makeCubeModel(glm::vec3(0.9f, 0.8f, 0.2f)));
-    addModel("test_cube_green",  makeCubeModel(glm::vec3(0.2f, 0.7f, 0.3f)));
-    addModel("test_cube_purple", makeCubeModel(glm::vec3(0.5f, 0.2f, 0.7f)));
-    addModel("test_cube_orange", makeCubeModel(glm::vec3(0.9f, 0.5f, 0.1f)));
+    // every model sits in its own folder with its .mtl and textures. They were prepared in metres with the
+    // pivot at the bottom-centre (doors: on the hinge), so makeObject only needs a position, no scale.
 
     // player
     // loadModel("player", ASSET_DIR "models/player/player.obj");
 
-    // scene A (8 different models)
-    // loadModel("sofa", ASSET_DIR "models/sceneA/sofa/sofa.obj");
+    // scene A: hospital corridor (corridor shell + 8 props)
+    loadModel("corridor",          ASSET_DIR "models/sceneA/corridor/corridor.obj");
+    loadModel("elevator",          ASSET_DIR "models/sceneA/elevator/elevator.obj");
+    loadModel("hospital_door",     ASSET_DIR "models/sceneA/hospital_door/hospital_door.obj");
+    loadModel("wheelchair",        ASSET_DIR "models/sceneA/wheelchair/wheelchair.obj");
+    loadModel("stretcher",         ASSET_DIR "models/sceneA/stretcher/stretcher.obj");
+    loadModel("benches",           ASSET_DIR "models/sceneA/benches/benches.obj");
+    loadModel("trash_can",         ASSET_DIR "models/sceneA/trash_can/trash_can.obj");
+    loadModel("trash_can_lid",     ASSET_DIR "models/sceneA/trash_can/trash_can_lid.obj");   // same model, lid split off so it can open
+    loadModel("sanitizer_station", ASSET_DIR "models/sceneA/sanitizer_station/sanitizer_station.obj");
+    loadModel("fire_extinguisher", ASSET_DIR "models/sceneA/fire_extinguisher/fire_extinguisher.obj");
 
-    // scene B (8 different models, none from scene A)
-    // loadModel("bed", ASSET_DIR "models/sceneB/bed/bed.obj");
+    // scene B: patient room (room shell + 9 props, none from scene A)
+    loadModel("patient_room",      ASSET_DIR "models/sceneB/room/room.obj");
+    loadModel("bed",               ASSET_DIR "models/sceneB/bed/bed.obj");
+    loadModel("room_door",         ASSET_DIR "models/sceneB/door/door.obj");
+    loadModel("privacy_screen",    ASSET_DIR "models/sceneB/privacy_screen/privacy_screen.obj");
+    loadModel("iv_stand",          ASSET_DIR "models/sceneB/iv_stand/iv_stand.obj");
+    loadModel("heart_monitor",     ASSET_DIR "models/sceneB/heart_monitor/heart_monitor.obj");
+    loadModel("food_table",        ASSET_DIR "models/sceneB/food_table/food_table.obj");
+    loadModel("armchair",          ASSET_DIR "models/sceneB/armchair/armchair.obj");
+    loadModel("sofa",              ASSET_DIR "models/sceneB/sofa/sofa.obj");
+    loadModel("sofa_cushion",      ASSET_DIR "models/sceneB/sofa/sofa_cushion.obj");   // middle cushion, split off so it can puff up
+    loadModel("pixar_lamp",        ASSET_DIR "models/sceneB/pixar_lamp/pixar_lamp.obj");   // desk lamp, stands on the bedside cabinet
+    loadModel("pixar_lamp_bulb",   ASSET_DIR "models/sceneB/pixar_lamp/pixar_lamp_bulb.obj");   // its bulb, split off so only the bulb glows
 }
 
 Model* getModel(const std::string& name) {

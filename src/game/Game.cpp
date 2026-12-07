@@ -69,7 +69,7 @@ void updateGame(float dt) {
 
     // ---- 2. player (frozen while an interaction plays) ----
     if (!interactionBusy()) {
-        bool hitWall = updatePlayer(dt, scene.bounds);       // W/A/S/D + arrows, stay inside the walls
+        bool hitWall = updatePlayer(dt, scene.bounds, scene.moveSpeed);       // W/A/S/D + arrows, stay inside the walls
         bool walking = keyHeld(KEY_FORWARD) || keyHeld(KEY_BACKWARD) || keyHeld(KEY_LEFT) || keyHeld(KEY_RIGHT);
         stepTimer -= dt;
         if (walking && stepTimer <= 0.0f) {                  // a footstep every 0.45 seconds while walking
@@ -115,6 +115,11 @@ void drawGame(int fbWidth, int fbHeight) {
     shader.setFloat("material.shininess", 32.0f);                // Lab 5 value
 
     SceneLights lights = scene.lights;                        // a COPY, so horror never changes the real values
+    // NEW: a lamp that is switched on (its tint goes above 1 = glowing) also lights the room with its point light
+    if (scene.lampObject >= 0) {
+        float glow = scene.objects[scene.lampObject].tint.r - 1.0f;          // 0 = off, up to 2 = fully on
+        if (glow > 0.0f) lights.points[scene.lampLight].diffuse += glm::vec3(1.0f, 0.85f, 0.6f) * (0.6f * glow);   // warm light
+    }
     if (horrorOn) applyHorrorToLights(lights);
     uploadLights(shader, lights);                             // all 3 light types
 

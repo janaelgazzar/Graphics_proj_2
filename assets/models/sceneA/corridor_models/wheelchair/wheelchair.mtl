@@ -1,0 +1,52 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl material_0
+Ns 159.999985
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd wheelchair_material_0_gen.png
+
+newmtl tire
+Ns 47.964516
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd wheelchair_tire_gen.png
+
+newmtl wheelchair_metal
+Ns 833.976379
+Ka 0.826446 0.826446 0.826446
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd wheelchair_wheelchair_metal_gen.png
+
+newmtl wheelchair_plastic
+Ns 622.924988
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd wheelchair_wheelchair_plastic_gen.png
+
+newmtl wheelchair_seat
+Ns 511.047668
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd wheelchair_wheelchair_seat_gen.png

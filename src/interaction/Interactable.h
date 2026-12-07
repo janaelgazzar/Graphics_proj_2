@@ -1,5 +1,6 @@
 #pragma once
 // Interactable.h: one interactive object with its OWN range, viewing angle, camera spot and animation
+#include <string>
 #include <glm/glm.hpp>
 #include "SceneObject.h"
 #include "Animations.h"
@@ -11,11 +12,12 @@ struct Interactable {
     glm::vec3 camPos;             // where the camera flies to
     glm::vec3 camTarget;          // what the camera looks at there
     Animation anim;               // what happens to the object
+    std::string name;             // NEW: shown in the prompt ("Press E: Trash can")
 };
 
 // cameraOffset = where the camera goes, measured from the object's centre (e.g. (0, 1, 2.5) = above and in front)
 Interactable makeInteractable(int objectIndex, const SceneObject& obj, float range, float maxAngleDeg,
-                              glm::vec3 cameraOffset, Animation anim);
+                              glm::vec3 cameraOffset, Animation anim, const std::string& name);
 glm::vec3 objectCentre(const SceneObject& obj);                    // middle of the object (from its bounding box)
 float distanceToPlayer(const SceneObject& obj);                    // distance on the floor (ignores height)
 bool canInteract(const Interactable& it, const SceneObject& obj);  // close enough AND facing it?

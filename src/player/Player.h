@@ -20,5 +20,5 @@ glm::vec3 playerFront();                  // direction on the GROUND the player 
 glm::vec3 playerRight();                  // direction to the player's right
 glm::vec3 playerLookDir();                // direction the eyes look (includes pitch)
 void placePlayer(glm::vec3 position, float yaw);          // put the player somewhere (scene start)
-bool updatePlayer(float dt, const Boundaries& bounds);    // keys -> move/turn; returns true if a wall was hit
+bool updatePlayer(float dt, const Boundaries& bounds, float moveSpeed);   // keys -> move/turn; returns true if a wall was hit
 void drawPlayer(Shader& shader);

@@ -62,6 +62,9 @@ void main()
 {
     vec3 norm = normalize(Normal);                     // normals must be length 1
     vec3 viewDir = normalize(viewPos - FragPos);       // from this pixel towards the camera
+    // NEW: two-sided lighting. Some models (the corridor) have normals pointing out of the room, so from
+    // inside we see their back. Turn the normal towards the camera so the side we look at is lit correctly.
+    if (dot(norm, viewDir) < 0.0) norm = -norm;
 
     vec3 result = CalcDirLight(dirLight, norm, viewDir);              // 1. directional light
     for (int i = 0; i < NR_POINT_LIGHTS; i++)                         // 2. point lights

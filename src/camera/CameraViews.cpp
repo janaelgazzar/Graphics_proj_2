@@ -4,6 +4,7 @@
 // NEW: computing the eye and the ortho size from the room's corners so the whole room fits
 #include "CameraViews.h"
 #include "Camera.h"
+#include "Config.h"                 // NEAR_PLANE
 
 ViewMode currentView = VIEW_NORMAL;
 
@@ -42,6 +43,14 @@ void applyCameraView(const Scene& scene) {
         cameraUp = glm::vec3(0.0f, 1.0f, 0.0f);
         orthoNeed = glm::vec2(size.z, size.y) * 0.5f * MARGIN;   // must fit the depth and height
     }
+
+    // NEW: cutaway. The camera is DISTANCE from the centre, so the room's near side is DISTANCE - size/2 away.
+    // Moving the near plane past it (plus the scene's cutaway) hides the ceiling / the wall facing the camera.
+    float halfDepth = 0.0f, cut = 0.0f;
+    if (currentView == VIEW_TOP)   { halfDepth = size.y * 0.5f; cut = scene.viewCutaway.y; }
+    if (currentView == VIEW_FRONT) { halfDepth = size.z * 0.5f; cut = scene.viewCutaway.z; }
+    if (currentView == VIEW_SIDE)  { halfDepth = size.x * 0.5f; cut = scene.viewCutaway.x; }
+    orthoNear = (cut > 0.0f) ? DISTANCE - halfDepth + cut : NEAR_PLANE;
 }
 
 const char* viewName() {

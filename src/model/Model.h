@@ -18,14 +18,17 @@
 
 #include "Mesh.h"
 #include "Shader.h"
+#include "Texture.h"              // NEW: makeColourTexture
 
 #include <string>
 #include <vector>
 #include <iostream>
 #include <cstring>               // strcmp
 #include <cfloat>                // FLT_MAX
+#include <fstream>               // NEW: std::ifstream, to check a texture file exists
 
 unsigned int TextureFromFile(const char* path, const std::string& directory);
+std::string findTextureFile(const std::string& rawPath, const std::string& directory);
 
 class Model {
 public:
@@ -123,6 +126,18 @@ private:
         std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
         textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
 
+        // NEW: no diffuse image (material has none, or the file is missing) -> use the material's colour (Kd in the .mtl)
+        // as a 1x1 texture. Without this the mesh would sample whatever texture the previous mesh left bound.
+        if (diffuseMaps.empty()) {
+            aiColor3D kd(0.8f, 0.8f, 0.8f);
+            material->Get(AI_MATKEY_COLOR_DIFFUSE, kd);
+            Texture colour;
+            colour.id = makeColourTexture(kd.r, kd.g, kd.b);
+            colour.type = "texture_diffuse";
+            colour.path = "colour";
+            textures.insert(textures.begin(), colour);
+        }
+
         return Mesh(vertices, indices, textures);
     }
 
@@ -147,8 +162,15 @@ private:
             }
             if (!alreadyLoaded)                                       // new: load it from disk
             {
+                // NEW: models exported on someone else's PC point at their own folders (e.g. "D:\Blender\...\wood.png").
+                // We look for the file NAME next to the model instead, and skip the texture if it isn't there.
+                std::string file = findTextureFile(str.C_Str(), directory);
+                if (file.empty()) {
+                    std::cout << "Texture not found (using material colour): " << str.C_Str() << std::endl;
+                    continue;
+                }
                 Texture texture;
-                texture.id = TextureFromFile(str.C_Str(), directory);
+                texture.id = TextureFromFile(file.c_str(), directory);
                 texture.type = typeName;
                 texture.path = str.C_Str();
                 textures.push_back(texture);
@@ -159,6 +181,16 @@ private:
     }
 };
 
+// NEW: some .mtl files point at folders on the PC they were made on (e.g. "C:/Users/someone/.../wood.png").
+// If the path as written isn't next to the model, try just the file name. Returns "" if neither exists.
+inline std::string findTextureFile(const std::string& path, const std::string& directory)
+{
+    if (std::ifstream(directory + '/' + path).good()) return path;              // the path as written
+    std::string name = path.substr(path.find_last_of("/\\") + 1);              // "C:/x/y/wood.png" -> "wood.png"
+    if (std::ifstream(directory + '/' + name).good()) return name;              // just the name, next to the model
+    return "";
+}
+
 // Loads an image next to the model into an OpenGL texture (same as the lab)
 inline unsigned int TextureFromFile(const char* path, const std::string& directory)
 {
@@ -168,16 +200,13 @@ inline unsigned int TextureFromFile(const char* path, const std::string& directo
     glGenTextures(1, &textureID);
 
     int width, height, nrComponents;
-    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);   // read the image
+    // NEW: the last number is 4 instead of the lab's 0: stb_image always gives us 4 channels (RGBA), whatever the file has.
+    // With 0, grey or grey+alpha images showed up red or crashed, and some RGB sizes made OpenGL read past the data.
+    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 4);   // read the image
     if (data)
     {
-        GLenum format = GL_RGB;                       // how many colour channels the image has
-        if (nrComponents == 1)      format = GL_RED;
-        else if (nrComponents == 3) format = GL_RGB;
-        else if (nrComponents == 4) format = GL_RGBA;
-
         glBindTexture(GL_TEXTURE_2D, textureID);
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);   // upload
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);   // upload
         glGenerateMipmap(GL_TEXTURE_2D);                                                            // smaller copies for far away
 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);                // repeat outside 0..1

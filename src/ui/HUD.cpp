@@ -28,7 +28,7 @@ void drawHUD() {
 
     // bottom-middle: the interaction prompt, ONLY when E would work
     if (!interactionBusy() && candidateInteractable != -1) {
-        std::string prompt = "Press E to interact";
+        std::string prompt = "Press E: " + activeScene().interactables[candidateInteractable].name;   // NEW: say which object
         float w = textWidth(prompt, 0.6f);
         drawRect(SCREEN_W / 2.0f, 110.0f, w + 40.0f, 50.0f, PANEL_DARK);          // dark box so the text is readable
         drawText(prompt, SCREEN_W / 2.0f - w / 2, 100.0f, 0.6f, PROMPT_YELLOW);

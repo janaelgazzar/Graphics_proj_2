@@ -47,6 +47,7 @@ void initGround(Ground& g, float halfSize, float tiles, const char* texturePath,
 }
 
 void drawGround(const Ground& g, Shader& shader) {
+    if (g.VAO == 0) return;                               // NEW: room has its own floor (initGround never called)
     shader.setMat4("model", glm::mat4(1.0f));             // the floor is already in world position: identity matrix
     shader.setVec3("tint", glm::vec3(1.0f));              // no tint
     bindNoShine(shader);                                  // floor is not shiny

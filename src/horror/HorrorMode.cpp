@@ -38,6 +38,7 @@ void updateHorror(float dt, Scene& scene) {
     // 3) OBJECTS: every object slowly sways, tilts and bobs on its own (i makes each one move differently)
     for (int i = 0; i < (int)scene.objects.size(); i++) {
         SceneObject& obj = scene.objects[i];
+        if (obj.fixedInPlace) continue;                                            // the room's walls stay put
         obj.extraRotation.y = 8.0f * std::sin(t * 0.7f + i);                       // turns a little left and right
         obj.extraRotation.z = 2.0f * std::sin(t * 1.1f + i * 2.0f);                // tilts
         obj.offset.y = 0.08f * (0.5f - 0.5f * std::cos(t * 1.3f + i));            // floats up a bit and back down

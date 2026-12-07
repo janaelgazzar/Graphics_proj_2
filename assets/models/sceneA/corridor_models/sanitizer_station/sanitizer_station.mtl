@@ -1,0 +1,52 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl PosterLabel.001
+Ns 200.000000
+Ka 0.445563 0.445563 0.445563
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd PosterLabel_baseColor.png
+
+newmtl brushed_Metal.001
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd sanitizer_station_brushed_Metal_001_gen.png
+
+newmtl chrome.001
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd sanitizer_station_chrome_001_gen.png
+
+newmtl metal_stand.001
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd sanitizer_station_metal_stand_001_gen.png
+
+newmtl whiteplastic.001
+Ns 200.000000
+Ka 0.585407 0.585407 0.585407
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd sanitizer_station_whiteplastic_001_gen.png

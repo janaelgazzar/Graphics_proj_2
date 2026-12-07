@@ -1,0 +1,437 @@
+# Blender 5.3.0 MTL File: 'Hospital+waiting+room_main_unbaked.blend'
+# www.blender.org
+
+newmtl carpet
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl ceiling
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl ceramic_bumped_grey
+Ns 477.355347
+Ka 1.000000 1.000000 1.000000
+Kd 0.099558 0.099558 0.099558
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl chair_material
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Furniture_unbaked.png
+
+newmtl chair_material2
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Furniture_unbaked.png
+
+newmtl chart_board
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl clock
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/istockphoto-590618818-612x612.jpg
+
+newmtl clock_body
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+
+newmtl daun
+Ns 445.252930
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/leaves_unbaked.png
+
+newmtl door_handle
+Ns 416.611542
+Ka 0.505455 0.505455 0.505455
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+map_Kd textures/Reception_desk_doors_unbaked.png
+
+newmtl fIber_Alpha
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.094118 0.047059 0.031373
+Ks 0.218182 0.218182 0.218182
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_d -o 2.1848495 -5.104229 0 -s 0.14285715 0.14285715 1 C:/Users/sedra/assets/models/monstera_plant_a085a84e-7ea1-44fd-ad6b-8a9b9846e570/textures_2k/Fiber_coco_mask.jpg
+map_Bump -o 2.1848495 -5.104229 0 -s 0.14285715 0.14285715 1 -bm 1.000000 C:/Users/sedra/assets/models/monstera_plant_a085a84e-7ea1-44fd-ad6b-8a9b9846e570/textures_2k/Fiber_coco_norm.jpg
+
+newmtl fan
+Ns 545.429688
+Ka 0.431193 0.431193 0.431193
+Kd 0.756507 0.800000 0.697218
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+
+newmtl fiber
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.094118 0.047059 0.031373
+Ks 0.268182 0.268182 0.268182
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl flower
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/leaves_unbaked.png
+
+newmtl foam
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Foam_unbaked.png
+
+newmtl glass
+Ns 1000.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.330000
+d 1.000000
+illum 2
+map_Kd textures/Others_Reception_chairs_unbaked.png
+
+newmtl glass_window
+Ns 1000.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 9.363201 9.363201 9.363201
+Ni 1.330000
+d 1.000000
+illum 2
+
+newmtl glazed_ceramic
+Ns 440.413177
+Ka 1.000000 1.000000 1.000000
+Kd 0.752942 0.723055 0.637597
+Ks 0.763000 0.763000 0.763000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl grey
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Reception_desk_doors_unbaked.png
+
+newmtl leaf
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/leaves_unbaked.png
+
+newmtl leaf_root
+Ns 200.000000
+Ka 1.000000 1.000000 1.000000
+Ks 1.000000 1.000000 1.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/bark2.jpg
+map_Bump -bm 1.000000 textures/cypressbark220b.jpg
+
+newmtl light
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 8.779346 8.779346 8.779346
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl light_body
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl metal
+Ns 545.429688
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+
+newmtl metal_dark
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+map_Kd textures/Others_Reception_chairs_unbaked.png
+
+newmtl paper
+Ns 17.696331
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl paper2
+Ns 17.696331
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl phone_keypad
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.201867 0.201867 0.201867
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl phone_reception
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.225382 0.271081 0.287040
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl phone_screen
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl picture
+Ns 464.876038
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Waiting_room_unbaked.png
+
+newmtl pin
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.008587 0.161985 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl rose_wood
+Ns 490.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.400000 0.400000 0.400000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd textures/1-SM-D.jpg
+
+newmtl seat
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.104609 0.104609 0.104609
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl sheets_arranger
+Ns 118.361252
+Ka 0.311927 0.311927 0.311927
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+map_Kd textures/Wall_ceiling_unbaked.png
+
+newmtl soil_1
+Ns 19.077875
+Ka 1.000000 1.000000 1.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd C:/Users/sedra/assets/models/monstera_plant_a085a84e-7ea1-44fd-ad6b-8a9b9846e570/textures_2k/Ground_3_1_dif.jpg
+map_Ks C:/Users/sedra/assets/models/monstera_plant_a085a84e-7ea1-44fd-ad6b-8a9b9846e570/textures_2k/Ground_3_spec.jpg
+map_Bump -bm 1.000000 C:/Users/sedra/assets/models/monstera_plant_a085a84e-7ea1-44fd-ad6b-8a9b9846e570/textures_2k/Ground_3_norm.jpg
+
+newmtl wall_blue
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Walls_unbaked.png
+
+newmtl wall_design
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Walls_unbaked.png
+
+newmtl white
+Ns 714.793457
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Reception_desk_doors_unbaked.png
+
+newmtl white_wall
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Walls_unbaked.png
+
+newmtl wood_1
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Wood053_2K_Color.jpg
+map_Ns textures/Wood053_2K_Roughness.jpg
+
+newmtl wood_dark
+Ns 398.046265
+Ka 1.000000 1.000000 1.000000
+Kd 0.072280 0.012822 0.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl wood_flooring
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.800000 0.800000 0.800000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd textures/Floor_unbaked.png
+map_refl textures/woodparquet_87_Metallic.png

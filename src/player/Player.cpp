@@ -43,8 +43,8 @@ void placePlayer(glm::vec3 position, float yaw) {
 
 // FROM: Lab 4 processInput (W/S/A/D with speed = MOVE_SPEED * deltaTime, arrows change yaw/pitch) + clampPitch
 // NEW: it moves player.position instead of g_cameraPos, and the boundary check at the end
-bool updatePlayer(float dt, const Boundaries& bounds) {
-    float speed = MOVE_SPEED * dt;                        // distance this frame (time-based)
+bool updatePlayer(float dt, const Boundaries& bounds, float moveSpeed) {
+    float speed = moveSpeed * dt;                         // distance this frame (time-based); NEW: each room has its own speed
     if (keyHeld(KEY_FORWARD))  player.position += playerFront() * speed;   // W
     if (keyHeld(KEY_BACKWARD)) player.position -= playerFront() * speed;   // S
     if (keyHeld(KEY_RIGHT))    player.position += playerRight() * speed;   // D

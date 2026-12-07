@@ -18,6 +18,7 @@ struct SceneObject {
     glm::vec3 extraRotation = glm::vec3(0.0f);   // extra degrees added to rotation
     float     extraScale    = 1.0f;              // extra size multiplier
     glm::vec3 tint          = glm::vec3(1.0f);   // colour multiplier (1,1,1 = normal colours)
+    bool      fixedInPlace  = false;             // NEW: true = horror mode doesn't sway it (the room shell, objects made of 2 parts)
 };
 
 // Makes an object. floorY = where its BOTTOM should be (0 = standing on the ground); uses the model's bounding box.
