@@ -96,7 +96,7 @@ void loadAllModels() {
     // pivot at the bottom-centre (doors: on the hinge), so makeObject only needs a position, no scale.
 
     // player
-    // loadModel("player", ASSET_DIR "models/player/player.obj");
+    loadModel("player", ASSET_DIR "models/player/player.obj");   // the doctor in a white coat (1.75 m, faces +Z)
 
     // scene A: hospital corridor (corridor shell + 8 props)
     loadModel("corridor",          ASSET_DIR "models/sceneA/corridor/corridor.obj");
