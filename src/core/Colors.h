@@ -13,3 +13,8 @@ const glm::vec4 PROMPT_YELLOW (1.0f, 0.85f, 0.3f, 1.0f);      // "Press E" promp
 const glm::vec4 BTN_FACE      (0.12f, 0.12f, 0.16f, 0.85f);   // button background (a bit see-through)
 const glm::vec4 BTN_TEXT      (0.95f, 0.95f, 0.95f, 1.0f);    // button label
 const glm::vec4 PANEL_DARK    (0.0f, 0.0f, 0.0f, 0.5f);       // half see-through box behind text
+
+// all buttons (view buttons + pause menu): one shared look
+const glm::vec4 VIEW_FACE     (0.04f, 0.06f, 0.09f, 0.80f);   // very dark, a bit see-through
+const glm::vec4 VIEW_OUTLINE  (1.0f, 1.0f, 1.0f, 0.18f);      // faint white outline
+const glm::vec4 UI_BLUE       (0.30f, 0.65f, 1.0f, 1.0f);     // hover / active colour, used by every button

@@ -63,6 +63,7 @@ void loadSceneB(Scene& s) {
                                                                                                 //    (diagonally, so it misses the bedside cabinet)
     s.interactables.push_back(makeInteractable(3, s.objects[3], 1.6f, 35.0f, glm::vec3(2.4f, 0.4f, 0.0f),
                                                moveAnim(glm::vec3(0.0f, 0.0f, 1.0f), 0.9f), "Privacy screen"));   // 2. privacy screen slides along
+    s.interactables.back().sound = SOUND_CURTAIN;                  // NEW: it's a curtain, so the curtain sound plays
     s.interactables.push_back(makeInteractable(7, s.objects[7], 1.4f, 30.0f, glm::vec3(0.0f, 0.6f, 1.6f),
                                                swingAnim(30.0f), "Armchair"));                  // 3. armchair turns a little (30 degrees) and back
     s.interactables.push_back(makeInteractable(bulb, s.objects[bulb], 1.6f, 30.0f, glm::vec3(0.85f, 0.3f, 0.1f),

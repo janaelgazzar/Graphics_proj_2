@@ -46,6 +46,7 @@ void loadSceneA(Scene& s) {
     // NEW: each has its own range, angle and camera spot (required). Animation types used here: swing (rotation) + translation.
     s.interactables.push_back(makeInteractable(2, s.objects[2], 2.5f, 35.0f, glm::vec3(2.5f, 0.25f, 0.4f),
                                                swingAnim(85.0f), "Door"));                      // 1. door swings open into the corridor
+    s.interactables.back().sound = SOUND_DOOR;                      // NEW: door creak instead of the normal interact sound
     s.interactables.push_back(makeInteractable(3, s.objects[3], 2.5f, 35.0f, glm::vec3(2.0f, 0.7f, 0.9f),
                                                moveAnim(glm::vec3(1.0f, 0.0f, 0.0f), 0.8f), "Wheelchair"));   // 2. wheelchair slides out and back
     // 3. fire extinguisher is picked up: it rises ~0.9 m and comes 0.45 m towards you (chest height), turns a bit
