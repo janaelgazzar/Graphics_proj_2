@@ -2,7 +2,7 @@
 // lighting.frag
 // FROM: Lab 5 6_multiple_lights.cpp lightingFS (structs, CalcDirLight, CalcPointLight, CalcSpotLight, main: same code)
 // FROM: Model Loading lab mesh.h (the sampler names material.texture_diffuse1 / texture_specular1)
-// NEW: the tint uniform at the end; NR_POINT_LIGHTS is 2 instead of the lab's 4
+// NEW: the tint uniform at the end (NR_POINT_LIGHTS = 4, the same as the lab)
 out vec4 FragColor;                        // the final pixel colour
 
 struct Material {
@@ -42,7 +42,7 @@ struct SpotLight {                         // like a flashlight: position + dire
     vec3 specular;
 };
 
-#define NR_POINT_LIGHTS 2                  // must match NR_POINT_LIGHTS in Lights.h
+#define NR_POINT_LIGHTS 4                  // Lab 5: 4 point lights (must match NR_POINT_LIGHTS in Lights.h)
 
 in vec3 FragPos;                           // from lighting.vert
 in vec3 Normal;

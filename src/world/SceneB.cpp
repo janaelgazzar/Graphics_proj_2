@@ -81,7 +81,14 @@ void loadSceneB(Scene& s) {
     s.lights.dir.diffuse   = glm::vec3(0.52f, 0.52f, 0.54f);          // neutral, very slightly cool white
     s.lights.dir.specular  = glm::vec3(0.2f);
 
-    // 2. point lights: two soft white ceiling lamps (attenuation 1 / 0.09 / 0.032 from the Lab 5 table)
+    // 2. point lights: four soft white lamps (attenuation 1 / 0.09 / 0.032 from the Lab 5 table)
+    // FROM: Lab 5 6_multiple_lights.cpp (pointLightPositions[]: one position per point light)
+    glm::vec3 pointLightPositions[NR_POINT_LIGHTS] = {
+        glm::vec3(-2.9f, 0.85f, -0.6f),   // just in front of the desk lamp's bulb (it brightens when the lamp is on)
+        glm::vec3( 1.8f, 1.8f,  -0.5f),   // over the sofa corner
+        glm::vec3(-1.8f, 1.8f,   0.4f),   // over the bed
+        glm::vec3( 0.8f, 1.8f,   1.6f)    // by the door
+    };
     for (int i = 0; i < NR_POINT_LIGHTS; i++) {
         s.lights.points[i].constant  = 1.0f;
         s.lights.points[i].linear    = 0.09f;
@@ -89,9 +96,8 @@ void loadSceneB(Scene& s) {
         s.lights.points[i].ambient   = glm::vec3(0.02f);
         s.lights.points[i].diffuse   = glm::vec3(0.22f, 0.23f, 0.26f);
         s.lights.points[i].specular  = glm::vec3(0.3f);
+        s.lights.points[i].position  = pointLightPositions[i];
     }
-    s.lights.points[0].position = glm::vec3(-2.9f, 0.85f, -0.6f);     // just in front of the desk lamp's bulb (it brightens when the lamp is on)
-    s.lights.points[1].position = glm::vec3( 1.8f, 1.8f, -0.5f);      // over the sofa corner
 
     // 3. spot light: flashlight, a bit narrower and warm (soft, the room is already lit)
     s.lights.spot.cutOffDeg      = 10.0f;
