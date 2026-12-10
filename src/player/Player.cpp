@@ -6,6 +6,8 @@
 #include "Input.h"
 #include "Config.h"
 #include "Texture.h"
+#include "CameraViews.h"                                 // NEW: currentView (Front view size trick)
+#include "SceneManager.h"                                // NEW: activeScene(), the room's front edge
 
 Player player;                                            // the real player variable
 
@@ -66,13 +68,24 @@ bool updatePlayer(float dt, const Boundaries& bounds, float moveSpeed) {
 // NEW: turning the body by (90 - yaw) so it faces the walking direction, lifting the feet onto the floor
 void drawPlayer(Shader& shader) {
     if (!player.model) return;                            // no player model loaded yet
-    float lift = -player.model->boxMin.y * player.scale;  // raise it so the feet touch the floor
+    // NEW: in the Front view (orthographic, so normally everything keeps its size) the player is drawn smaller
+    // the further she is from the room's front side, like in a perspective picture. Only her size changes;
+    // she stays exactly where she is. size = D / (D + depth) is how perspective shrinks things
+    // (D = how far an imaginary camera would stand in front of the room).
+    float size = player.scale;
+    if (currentView == VIEW_FRONT) {
+        const float D = 12.0f;                                            // imaginary camera 12 m in front
+        float depth = activeScene().sceneMax.z - player.position.z;       // 0 at the front side, grows going in
+        if (depth < 0.0f) depth = 0.0f;
+        size *= D / (D + depth);                                          // corridor: ~0.75 at the start, ~0.4 at the far end
+    }
+    float lift = -player.model->boxMin.y * size;          // raise it so the feet touch the floor
     // turn the body to face the walking direction: a model facing +Z needs (90 - yaw) degrees around Y
     float bodyAngle = 90.0f - player.yaw + player.modelYawOffset;
     glm::mat4 model = glm::mat4(1.0f);
     model = glm::translate(model, player.position + glm::vec3(0.0f, lift, 0.0f));   // move to the player
     model = glm::rotate(model, glm::radians(bodyAngle), WORLD_UP);                  // face forward
-    model = glm::scale(model, glm::vec3(player.scale));                             // size
+    model = glm::scale(model, glm::vec3(size));                                     // size (smaller far away in the Front view)
     shader.setMat4("model", model);
     shader.setVec3("tint", glm::vec3(1.0f));              // normal colours
     shader.setVec3("screenTint", glm::vec3(1.0f));        // NEW: no screen colour either
