@@ -13,6 +13,7 @@
 #include "InteractionSystem.h"
 #include "HorrorMode.h"
 #include "LightManager.h"
+#include "OperationChart.h"
 
 void drawHUD() {
     // top-left: which room and which view
@@ -38,6 +39,12 @@ void drawHUD() {
     if (keyHeld(KEY_LIGHT_UP) || keyHeld(KEY_LIGHT_DOWN)) {
         std::string text = "Lamps: " + std::to_string((int)(lampBrightness * 100)) + "%";
         drawText(text, 20.0f, SCREEN_H - 115.0f, 0.45f, PROMPT_YELLOW);
+    }
+
+    // NEW: reading the notice board: the operation schedule on top of everything (no controls line under it)
+    if (chartOpen(activeScene())) {
+        drawOperationChart();
+        return;
     }
 
     // bottom-left: controls

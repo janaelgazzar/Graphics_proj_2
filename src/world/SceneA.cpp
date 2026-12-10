@@ -55,6 +55,16 @@ void loadSceneA(Scene& s) {
     s.interactables.push_back(makeInteractable(lid, s.objects[lid], 2.0f, 40.0f, glm::vec3(-1.1f, 0.7f, 0.3f),
                                                swingAnim(-70.0f, glm::vec3(0.0f, 0.0f, 1.0f)), "Trash can")); // 4. lid opens (turns around Z)
 
+    // 5. NEW: the notice board on the left wall (x -1.70, y 1.35..2.00, z 4.6..5.6) is part of the corridor model,
+    //    so an object with NO model stands in front of it: it is never drawn, it only gives the interaction a position.
+    //    E: the camera flies to the board and the operation schedule appears; E again closes it.
+    int board = (int)s.objects.size();
+    s.objects.push_back(makeObject(nullptr, glm::vec3(-1.62f, 1.675f, 5.1f), 0.0f, 1.0f));   // centre of the board (no model = y kept)
+    s.objects[board].fixedInPlace = true;
+    s.interactables.push_back(makeInteractable(board, s.objects[board], 1.8f, 40.0f, glm::vec3(1.3f, 0.0f, 0.0f),
+                                               holdAnim(), "Notice board"));
+    s.interactables.back().showsChart = true;
+
     // Lighting is set to look like the preview pictures (assets/models/sceneA/previews): a bright hospital
     // corridor with neutral white light. Horror mode (H) still makes it dark, red and flickering.
     // 1. directional light: the even "overhead fluorescent" light of the whole corridor.

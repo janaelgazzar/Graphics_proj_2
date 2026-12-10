@@ -13,6 +13,7 @@ struct Interactable {
     glm::vec3 camTarget;          // what the camera looks at there
     Animation anim;               // what happens to the object
     std::string name;             // NEW: shown in the prompt ("Press E: Trash can")
+    bool showsChart = false;      // NEW: true = show the operation chart while the camera is there; E closes it
 };
 
 // cameraOffset = where the camera goes, measured from the object's centre (e.g. (0, 1, 2.5) = above and in front)
