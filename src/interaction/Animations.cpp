@@ -73,6 +73,10 @@ Animation screenAlarmAnim(glm::vec3 color) {
     return a;
 }
 
+bool animComingBack(const Animation& anim) {
+    return !anim.playing || anim.time >= anim.duration - ANIM_RAMP;
+}
+
 void startAnimation(Animation& anim) {
     anim.time = 0.0f;                             // from the beginning
     anim.playing = true;
@@ -84,7 +88,7 @@ void updateAnimation(Animation& anim, SceneObject& obj, float dt) {
     float t = anim.time;
     // NEW: "go, hold, come back": 0 -> 1 in the first 0.8 s, stays at 1, back to 0 in the last 0.8 s,
     // so a lid or door stays open long enough to see it. smoothstep makes it start and stop gently.
-    float ramp = glm::clamp(glm::min(t, anim.duration - t) / 0.8f, 0.0f, 1.0f);
+    float ramp = glm::clamp(glm::min(t, anim.duration - t) / ANIM_RAMP, 0.0f, 1.0f);   // ANIM_RAMP s to go and to come back
     float wave = ramp * ramp * (3.0f - 2.0f * ramp);
 
     if (anim.type == ANIM_ROTATE)

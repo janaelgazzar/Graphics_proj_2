@@ -26,7 +26,9 @@ void loadSceneB(Scene& s) {
     s.objects.push_back(makeObject(getModel("privacy_screen"), glm::vec3(-0.227f, 0.0f,  0.052f), 0.0f, 1.0f));   // [3]
     s.objects.push_back(makeObject(getModel("iv_stand"),       glm::vec3(-2.946f, 0.0f,  0.761f), 0.0f, 1.0f));   // [4]
     s.objects.push_back(makeObject(getModel("heart_monitor"),  glm::vec3(-2.800f, 0.0f,  1.466f), 0.0f, 1.0f));   // [5]
-    s.objects.push_back(makeObject(getModel("food_table"),     glm::vec3(-2.657f, 0.0f, -1.361f), 0.0f, 1.0f));   // [6]
+    // the food table is an overbed table: its tray sticks out from a post on one side (+X in the model).
+    // Turned -90 degrees so the tray points at the bed (+Z); it waits beside the bed, level with the patient's lap.
+    s.objects.push_back(makeObject(getModel("food_table"),     glm::vec3(-2.300f, 0.0f, -1.370f), -90.0f, 1.0f));  // [6]
     s.objects.push_back(makeObject(getModel("armchair"),       glm::vec3( 1.809f, 0.0f, -1.937f), 0.0f, 1.0f));   // [7]
     s.objects.push_back(makeObject(getModel("sofa"),           glm::vec3( 2.828f, 0.0f,  0.010f), 0.0f, 1.0f));   // [8]
     // the bedside cabinet is part of the room model: top at y 0.521, between x -3.16..-2.78 and z -1.01..-0.63.
@@ -58,9 +60,12 @@ void loadSceneB(Scene& s) {
     // interactables: makeInteractable(object index, object, range, view angle, camera offset from its centre, animation)
     // Own range, angle and camera spot each. Ranges are short (1.4-1.6 m) because the room is small and full,
     // so "Press E" only shows when you stand right at one object. Animation types used here: translation, swing (rotation), colour, scale.
-    s.interactables.push_back(makeInteractable(6, s.objects[6], 1.6f, 30.0f, glm::vec3(1.5f, 0.9f, 0.5f),
-                                               moveAnim(glm::vec3(0.6f, 0.0f, 0.55f), 0.8f), "Food tray"));  // 1. food tray slides up beside the bed
-                                                                                                //    (diagonally, so it misses the bedside cabinet)
+    // 1. food tray slides 1 m straight across the bed (tray 0.51 m high, mattress 0.47 m, so it passes over it)
+    //    and stops with its post just outside the bed's edge, like a real overbed table.
+    s.interactables.push_back(makeInteractable(6, s.objects[6], 1.6f, 30.0f, glm::vec3(0.0f),
+                                               moveAnim(glm::vec3(0.0f, 0.0f, 1.0f), 1.0f), "Food tray"));
+    s.interactables.back().camTarget = glm::vec3(-2.3f, 0.45f, -0.25f);                       // the tray over the bed
+    s.interactables.back().camPos    = s.interactables.back().camTarget + glm::vec3(1.7f, 1.0f, -1.0f);   // from the foot side, a bit above
     s.interactables.push_back(makeInteractable(3, s.objects[3], 1.6f, 35.0f, glm::vec3(2.4f, 0.4f, 0.0f),
                                                moveAnim(glm::vec3(0.0f, 0.0f, 1.0f), 0.9f), "Privacy screen"));   // 2. privacy screen slides along
     s.interactables.push_back(makeInteractable(7, s.objects[7], 1.4f, 30.0f, glm::vec3(0.0f, 0.6f, 1.6f),
