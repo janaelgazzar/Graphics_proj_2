@@ -30,6 +30,8 @@ static const char* soundFiles[] = {
     ASSET_DIR "sounds/view.mp3",           // SOUND_VIEW: a camera view button (file not added yet)
     ASSET_DIR "sounds/scene.mp3",          // SOUND_SCENE: switching rooms     (file not added yet)
     ASSET_DIR "sounds/click.mp3",          // SOUND_CLICK: pause menu buttons  (file not added yet)
+    ASSET_DIR "sounds/curtain.mp3",        // SOUND_CURTAIN: room 2 privacy screen sliding
+    ASSET_DIR "sounds/door_opening.mp3",   // SOUND_DOOR: room 1 door swinging open
 };
 
 // loads one looping background track; returns true if the file was found (Project 1 music code, made reusable)

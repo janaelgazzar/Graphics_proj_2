@@ -31,7 +31,7 @@ static bool wasHittingWall = false;         // was the player against a wall las
 void initGame() {
     lightingShader = new Shader(SHADER_DIR "lighting.vert", SHADER_DIR "lighting.frag");   // build the 3D shader
     initUI();                                                // 2D rectangles for the buttons
-    initText(ASSET_DIR "fonts/carnival.ttf", 48);            // font (Project 1)
+    initText(ASSET_DIR "fonts/roboto.ttf", 48);              // font (Project 1 text code; Roboto = plain, readable, free to share)
     initSound();                                             // bonus sounds (silent if files are missing)
     playMusic();
     loadAllModels();                                         // load every model once, before the loop (lab rule)

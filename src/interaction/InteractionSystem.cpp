@@ -41,7 +41,7 @@ void updateInteractions(float dt, Scene& scene) {
             startAnimation(it.anim);                             // the object starts moving
             setView(VIEW_NORMAL);                                // leave Top/Front/Side
             startCameraTransition(it.camPos, it.camTarget);      // camera flies to the object's spot
-            playSoundEffect(SOUND_INTERACT);
+            playSoundEffect(it.sound);                           // this object's own sound (default: SOUND_INTERACT)
         }
         return;                                                  // E outside range: nothing happens
     }
@@ -53,10 +53,12 @@ void updateInteractions(float dt, Scene& scene) {
     if (it.showsChart && camPhase == CAM_HOLDING && keyPressed(KEY_INTERACT))
         it.anim.playing = false;                                 // NEW: E again closes the chart (then the camera flies back)
 
-    if (!it.anim.playing && camPhase == CAM_HOLDING) {           // animation done and the camera arrived
+    // NEW: the camera starts flying back as soon as the object starts going back (not after it has finished),
+    // so there is no pause at the end
+    if (animComingBack(it.anim) && camPhase == CAM_HOLDING)
+        returnCamera();
+    if (!it.anim.playing)
         resetObject(obj);                                        // back to its initial state (required)
-        returnCamera();                                          // camera flies back
-    }
     if (!it.anim.playing && camPhase == CAM_IDLE)                // camera is home again
         activeInteractable = -1;                                 // normal navigation
 }

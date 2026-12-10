@@ -65,6 +65,8 @@ void main()
 {
     vec3 norm = normalize(Normal);                     // normals must be length 1
     vec3 viewDir = normalize(viewPos - FragPos);       // from this pixel towards the camera
+    // NOT IN THE LABS OR LEARNOPENGL (the lab line is only: vec3 norm = normalize(Normal);). To go back to the lab,
+    // delete the next line. Then walls whose normals point out of the room show the wrong side lit.
     // NEW: two-sided lighting. Some models (the corridor) have normals pointing out of the room, so from
     // inside we see their back. Turn the normal towards the camera so the side we look at is lit correctly.
     if (dot(norm, viewDir) < 0.0) norm = -norm;
@@ -74,6 +76,8 @@ void main()
         result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
     result += CalcSpotLight(spotLight, norm, FragPos, viewDir);       // 3. spot light
 
+    // NOT IN THE LABS: LearnOpenGL's Lighting Maps chapter has an emission map (exercise), but here it is only a mask
+    // that picks the screens. The lab way = colour the whole object with `tint` (Lab 2 u_Tint) and delete this block.
     if (hasEmissive == 1) {                            // NEW: colour only the screens (glow map bright there, black elsewhere)
         float screen = step(0.1, texture(material.texture_emissive1, TexCoords).r);
         result = mix(result, result * screenTint, screen);

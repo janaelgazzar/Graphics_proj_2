@@ -14,6 +14,7 @@
 #include "HorrorMode.h"
 #include "LightManager.h"
 #include "OperationChart.h"
+#include "GameTime.h"
 
 void drawHUD() {
     // top-left: which room and which view
@@ -27,12 +28,23 @@ void drawHUD() {
         drawText(label, SCREEN_W / 2.0f - w / 2, SCREEN_H - 130.0f, 0.8f, HORROR_RED);
     }
 
-    // bottom-middle: the interaction prompt, ONLY when E would work
-    if (!interactionBusy() && candidateInteractable != -1) {
-        std::string prompt = "Press E: " + activeScene().interactables[candidateInteractable].name;   // NEW: say which object
+    // bottom-middle: the interaction prompt, ONLY when E would work.
+    // NEW: it fades in/out and slides up a little (0.15 s) instead of popping on and off
+    static float promptAlpha = 0.0f;                 // 0 = invisible, 1 = fully shown
+    static std::string promptName;                   // kept while it fades out, after you walk away
+    bool showPrompt = !interactionBusy() && candidateInteractable != -1;
+    if (showPrompt) promptName = activeScene().interactables[candidateInteractable].name;
+    promptAlpha += (showPrompt ? 1.0f : -1.0f) * deltaTime / 0.15f;
+    if (promptAlpha < 0.0f) promptAlpha = 0.0f;
+    if (promptAlpha > 1.0f) promptAlpha = 1.0f;
+    if (promptAlpha > 0.0f) {
+        std::string prompt = "Press E: " + promptName;   // say which object
         float w = textWidth(prompt, 0.6f);
-        drawRect(SCREEN_W / 2.0f, 110.0f, w + 40.0f, 50.0f, PANEL_DARK);          // dark box so the text is readable
-        drawText(prompt, SCREEN_W / 2.0f - w / 2, 100.0f, 0.6f, PROMPT_YELLOW);
+        float slide = (1.0f - promptAlpha) * 12.0f;      // starts 12 px lower and rises into place
+        glm::vec4 box = PANEL_DARK;  box.a *= promptAlpha;
+        glm::vec4 ink = PROMPT_YELLOW; ink.a *= promptAlpha;
+        drawRect(SCREEN_W / 2.0f, 110.0f - slide, w + 40.0f, 50.0f, box);   // dark box so the text is readable
+        drawText(prompt, SCREEN_W / 2.0f - w / 2, 100.0f - slide, 0.6f, ink);
     }
 
     // while holding + / -: show the lamp brightness

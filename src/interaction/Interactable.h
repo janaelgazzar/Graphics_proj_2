@@ -4,6 +4,7 @@
 #include <glm/glm.hpp>
 #include "SceneObject.h"
 #include "Animations.h"
+#include "Sound.h"                // SoundID: each object can have its own sound
 
 struct Interactable {
     int objectIndex = 0;          // which object in scene.objects (an index, so it stays valid if the list grows)
@@ -14,6 +15,7 @@ struct Interactable {
     Animation anim;               // what happens to the object
     std::string name;             // NEW: shown in the prompt ("Press E: Trash can")
     bool showsChart = false;      // NEW: true = show the operation chart while the camera is there; E closes it
+    SoundID sound = SOUND_INTERACT;   // NEW: sound played on E (normal interact sound unless a scene changes it)
 };
 
 // cameraOffset = where the camera goes, measured from the object's centre (e.g. (0, 1, 2.5) = above and in front)
