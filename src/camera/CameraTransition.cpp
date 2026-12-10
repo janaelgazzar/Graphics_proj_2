@@ -7,7 +7,7 @@
 CamPhase camPhase = CAM_IDLE;
 static glm::vec3 objectPos, objectTarget;    // the object's camera spot
 static float blend = 0.0f;                   // 0 = normal camera, 1 = object camera
-const float TRANSITION_TIME = 1.0f;          // seconds to fly there (and back)
+const float TRANSITION_TIME = 0.5f;          // seconds to fly there (and back); 0.5 instead of 1 so interactions feel snappier
 
 void startCameraTransition(glm::vec3 pos, glm::vec3 target) {
     objectPos = pos;                         // where to fly to
