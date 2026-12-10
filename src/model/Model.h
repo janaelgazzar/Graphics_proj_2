@@ -36,6 +36,8 @@ public:
     std::vector<Mesh>    meshes;           // all the pieces of the model
     std::string directory;                 // folder of the model file (textures are next to it)
     // NEW (not in the lab): the bounding box
+    // NOT IN THE LABS OR LEARNOPENGL (Model Loading has no bounding box). It is only glm::min / glm::max over the
+    // vertices Assimp gives us. Lab way instead: type a Y offset by hand for every model in the scene files.
     glm::vec3 boxMin = glm::vec3(FLT_MAX);   // NEW: smallest x,y,z of all vertices
     glm::vec3 boxMax = glm::vec3(-FLT_MAX);  // NEW: biggest x,y,z of all vertices
 
@@ -129,6 +131,9 @@ private:
         std::vector<Texture> emissiveMaps = loadMaterialTextures(material, aiTextureType_EMISSIVE, "texture_emissive");
         textures.insert(textures.end(), emissiveMaps.begin(), emissiveMaps.end());
 
+        // NOT IN THE LABS: the lab just prints "Texture failed to load" and leaves the mesh without a texture.
+        // We keep this fallback because one .mtl (Hospital+waiting+room_main) points at a file that is not on this
+        // computer, and without it that mesh would show a neighbouring mesh's picture.
         // NEW: no diffuse image (material has none, or the file is missing) -> use the material's colour (Kd in the .mtl)
         // as a 1x1 texture. Without this the mesh would sample whatever texture the previous mesh left bound.
         if (diffuseMaps.empty()) {
@@ -165,6 +170,9 @@ private:
             }
             if (!alreadyLoaded)                                       // new: load it from disk
             {
+                // NOT IN THE LABS: LearnOpenGL's Model page only says to edit the .mtl by hand when a path is wrong.
+                // The lab way = open the .mtl, change the path to the file name and keep the image next to the model.
+                // We do it in code so nobody has to edit the models.
                 // NEW: models exported on someone else's PC point at their own folders (e.g. "D:\Blender\...\wood.png").
                 // We look for the file NAME next to the model instead, and skip the texture if it isn't there.
                 std::string file = findTextureFile(str.C_Str(), directory);
@@ -203,13 +211,34 @@ inline unsigned int TextureFromFile(const char* path, const std::string& directo
     glGenTextures(1, &textureID);
 
     int width, height, nrComponents;
-    // NEW: the last number is 4 instead of the lab's 0: stb_image always gives us 4 channels (RGBA), whatever the file has.
-    // With 0, grey or grey+alpha images showed up red or crashed, and some RGB sizes made OpenGL read past the data.
-    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 4);   // read the image
+    // BACK TO THE LAB: the last number is 0 = keep the file's own number of channels (Model Loading lab model.h).
+    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);   // read the image
     if (data)
     {
+        // FROM: Model Loading lab model.h (the format follows the channel count: 1 = GL_RED, 3 = GL_RGB, 4 = GL_RGBA)
+        GLenum format = GL_RGB;
+        if (nrComponents == 1)      format = GL_RED;
+        else if (nrComponents == 3) format = GL_RGB;
+        else if (nrComponents == 4) format = GL_RGBA;
+        else if (nrComponents == 2) format = GL_RG;                          // NEW (not in the lab): grey + alpha images
+
+        // NOT IN THE LABS (needs OpenGL knowledge from LearnOpenGL's Text Rendering chapter, which uses the same call):
+        // OpenGL reads each row of pixels starting at a multiple of 4 bytes by default. A 3-channel image whose width
+        // is not a multiple of 4 then comes out skewed, so we tell it to read the rows tightly packed.
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
         glBindTexture(GL_TEXTURE_2D, textureID);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);   // upload
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);   // upload (lab line)
+
+        // NOT IN THE LABS: with GL_RED only the red channel exists, so a grey image would show up red in our shader
+        // (vec3(texture(...)) = (r, 0, 0)). The swizzle says "green and blue read the red channel too" = grey again.
+        if (nrComponents == 1) {
+            GLint swizzle[4] = { GL_RED, GL_RED, GL_RED, GL_ONE };
+            glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzle);
+        } else if (nrComponents == 2) {                                      // grey + alpha: red = grey, green = alpha
+            GLint swizzle[4] = { GL_RED, GL_RED, GL_RED, GL_GREEN };
+            glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzle);
+        }
         glGenerateMipmap(GL_TEXTURE_2D);                                                            // smaller copies for far away
 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);                // repeat outside 0..1

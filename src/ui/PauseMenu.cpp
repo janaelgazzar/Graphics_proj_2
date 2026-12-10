@@ -1,4 +1,5 @@
 // PauseMenu.cpp
+// NOT IN THE LABS AND NOT REQUIRED BY THE PROJECT 2 BRIEF: the whole pause / sound menu is Project 1 code reused.
 // FROM: Project 1 PauseMenu.cpp (dark see-through rectangle over the frozen game, "PAUSED" title, CONTINUE button)
 // FROM: Project 1 SoundMenu.cpp (- / + buttons with a volume bar between, MUSIC / EFFECTS buttons whose label
 //       says ON or OFF)

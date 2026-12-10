@@ -29,6 +29,9 @@ void updateCamera() {
         cameraPos = head;                                   // eye = the player's eyes
         cameraTarget = head + playerLookDir();              // look where the player looks (Lab 4: pos + front)
     } else {                                                // NEW: third person (no lab has this)
+        // NOT IN THE LABS OR LEARNOPENGL: the Camera chapter has no third-person camera. It is the same glm::lookAt as
+        // Lab 4, only the eye is placed BEHIND the player (player position - front * distance, plus some height).
+        // The while loop below (pulling the camera closer near walls) is plain C++ and not from any lab.
         // NEW: the rooms are small, so the camera must stay inside the walls (the room's boundaries are ~0.3 m
         // inside them). Start at the room's camera distance and pull the camera closer, straight towards the
         // player, until it is inside. Straight in = it stays exactly behind the player (no sliding sideways).
@@ -47,6 +50,7 @@ void updateCamera() {
     }
 }
 
+// NOT IN THE LABS: the shake is just a small offset added to both the eye and the target of the lab's lookAt call.
 glm::mat4 getViewMatrix() {
     // lookAt(eye, target, up) builds the view matrix (Lab 4). The shake moves eye AND target so the view jitters.
     return glm::lookAt(cameraPos + shakeOffset, cameraTarget + shakeOffset, cameraUp);
