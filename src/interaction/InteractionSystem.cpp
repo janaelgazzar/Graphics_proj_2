@@ -16,6 +16,12 @@ bool interactionBusy() {
     return activeInteractable != -1;
 }
 
+bool chartOpen(const Scene& scene) {
+    if (activeInteractable == -1 || activeInteractable >= (int)scene.interactables.size()) return false;
+    const Interactable& it = scene.interactables[activeInteractable];
+    return it.showsChart && it.anim.playing && camPhase == CAM_HOLDING;
+}
+
 void updateInteractions(float dt, Scene& scene) {
     if (activeInteractable == -1) {                              // ---- nothing playing: look for a candidate ----
         candidateInteractable = -1;
@@ -44,6 +50,8 @@ void updateInteractions(float dt, Scene& scene) {
     Interactable& it = scene.interactables[activeInteractable];
     SceneObject& obj = scene.objects[it.objectIndex];
     updateAnimation(it.anim, obj, dt);                           // animate while the camera flies and holds
+    if (it.showsChart && camPhase == CAM_HOLDING && keyPressed(KEY_INTERACT))
+        it.anim.playing = false;                                 // NEW: E again closes the chart (then the camera flies back)
 
     if (!it.anim.playing && camPhase == CAM_HOLDING) {           // animation done and the camera arrived
         resetObject(obj);                                        // back to its initial state (required)

@@ -56,6 +56,15 @@ Animation liftAnim(glm::vec3 direction, float distance, float swingDegrees) {
     return a;
 }
 
+// NEW: nothing moves, it just keeps "playing" (so the camera stays at the object) until it is stopped.
+// Used by the notice board: the chart stays open until E is pressed again.
+Animation holdAnim() {
+    Animation a;
+    a.type = ANIM_HOLD;
+    a.duration = 1.0e6f;                          // practically forever; InteractionSystem stops it on E
+    return a;
+}
+
 // NEW: like colorAnim, but only the screens change colour (screenTint), and they blink on/off like an alarm
 Animation screenAlarmAnim(glm::vec3 color) {
     Animation a;
