@@ -1,5 +1,7 @@
 // Input.cpp
 // FROM: Project 1 Input.cpp (whole file: keyNow/keyBefore arrays, keyPressed, keyHeld, mouse flip)
+// NOT IN LAB 3: Lab 3 reads one-press keys with a key callback (glfwSetKeyCallback). We follow Lab 4 / Project 1
+// instead: ask glfwGetKey every frame and compare with the last frame, which gives both "held" and "just pressed".
 // FROM: Lab 3 main.cpp processInput / Lab 4 processInput (asking glfwGetKey(window, key) == GLFW_PRESS every frame)
 #define GLFW_INCLUDE_NONE        // we only need GLFW functions, not OpenGL
 #include <GLFW/glfw3.h>

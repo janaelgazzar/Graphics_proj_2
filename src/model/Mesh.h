@@ -43,6 +43,8 @@ public:
     {
         unsigned int diffuseNr = 1;       // counts diffuse textures: texture_diffuse1, texture_diffuse2...
         unsigned int specularNr = 1;      // counts specular textures
+        // NOT IN THE LABS: the lab's Draw only counts diffuse and specular textures. The glow map (emissive) is our
+        // addition, see the note in lighting.frag.
         unsigned int emissiveNr = 1;      // NEW: counts glow (screen mask) textures
         bool hasEmissive = false;
 

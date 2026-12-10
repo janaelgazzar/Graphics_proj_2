@@ -12,6 +12,8 @@ static unsigned int uploadTexture(unsigned char* data, int width, int height, GL
     unsigned int id;
     glGenTextures(1, &id);                         // make a new texture
     glBindTexture(GL_TEXTURE_2D, id);              // work on it
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);         // NOT IN THE LABS (Text Rendering chapter uses it): rows are tightly packed,
+                                                   // otherwise RGB images whose width is not a multiple of 4 come out skewed
     glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);   // copy pixels to the GPU
     glGenerateMipmap(GL_TEXTURE_2D);               // smaller versions for far away
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);                 // uv above 1 repeats the image
@@ -24,12 +26,16 @@ static unsigned int uploadTexture(unsigned char* data, int width, int height, GL
 unsigned int loadTexture(const char* path) {
     // no stbi_set_flip_vertically_on_load: models use aiProcess_FlipUVs instead, keep both the same
     int width, height, channels;
-    unsigned char* data = stbi_load(path, &width, &height, &channels, 4);   // read the image file, always as RGBA (see Model.h)
+    unsigned char* data = stbi_load(path, &width, &height, &channels, 0);   // BACK TO THE LAB: 0 = keep the file's channels
     if (!data) {
         std::cout << "Texture failed to load: " << path << std::endl;
         return 0;                                  // 0 = "no texture", the caller can use a backup
     }
-    unsigned int id = uploadTexture(data, width, height, GL_RGBA);
+    GLenum format = GL_RGB;                        // FROM: Model Loading lab model.h (format follows the channel count)
+    if (channels == 1)      format = GL_RED;
+    else if (channels == 3) format = GL_RGB;
+    else if (channels == 4) format = GL_RGBA;
+    unsigned int id = uploadTexture(data, width, height, format);
     stbi_image_free(data);                         // free the CPU copy
     return id;
 }
