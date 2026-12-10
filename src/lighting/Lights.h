@@ -4,7 +4,7 @@
 // NEW: SceneLights (one bundle per room) and the cone angles kept in degrees
 #include <glm/glm.hpp>
 
-const int NR_POINT_LIGHTS = 2;    // must match #define NR_POINT_LIGHTS in lighting.frag
+const int NR_POINT_LIGHTS = 4;    // Lab 5: 4 point lights (must match #define NR_POINT_LIGHTS in lighting.frag)
 
 struct DirLight {                 // sun / moon
     glm::vec3 direction;          // which way the light travels

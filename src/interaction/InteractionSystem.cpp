@@ -41,7 +41,7 @@ void updateInteractions(float dt, Scene& scene) {
             startAnimation(it.anim);                             // the object starts moving
             setView(VIEW_NORMAL);                                // leave Top/Front/Side
             startCameraTransition(it.camPos, it.camTarget);      // camera flies to the object's spot
-            playSoundEffect(SOUND_INTERACT);
+            playSoundEffect(it.sound);                           // this object's own sound (default: SOUND_INTERACT)
         }
         return;                                                  // E outside range: nothing happens
     }

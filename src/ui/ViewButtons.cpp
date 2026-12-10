@@ -58,16 +58,25 @@ void updateViewButtons() {
     }
 }
 
+// NEW: dark box + thin outline + blue accent, drawn as stacked rectangles (same trick as Button.cpp: a bigger box = the outline)
+const float OUTLINE = 1.5f;                      // outline thickness in pixels
+const float BAR_H = 4.0f;                        // height of the glowing bar under the active button
+
 void drawViewButtons() {
+    glm::vec4 accent = UI_BLUE;                                         // the one accent colour of all buttons
     for (int i = 0; i < 4; i++) {
         float x = buttonX(i), y = buttonY();
-        float highlight = 0.0f;                                         // Lab 3 u_Highlight: 0 = normal
-        if (mouseInRect(x, y, BTN_W, BTN_H)) highlight = 0.25f;         // hovered: a little yellow
-        if (isActive(buttons[i].action)) highlight = 0.6f;              // active view: more yellow
-        drawRect(x, y, BTN_W, BTN_H, BTN_FACE, highlight);              // the box
+        bool hover = mouseInRect(x, y, BTN_W, BTN_H);                   // mouse over this button?
+        bool active = isActive(buttons[i].action);                      // is this the view we are in?
+
+        drawRect(x, y, BTN_W, BTN_H, hover ? accent : VIEW_OUTLINE);   // outline: bright when hovered, faint otherwise
+        drawRect(x, y, BTN_W - 2 * OUTLINE, BTN_H - 2 * OUTLINE, VIEW_FACE);   // dark face on top of it
+        if (active)                                                     // active view: a glowing bar along the bottom
+            drawRect(x, y - BTN_H / 2 + OUTLINE + BAR_H / 2, BTN_W - 2 * OUTLINE, BAR_H, accent);
 
         float scale = 0.45f;                                            // text size
-        float w = textWidth(buttons[i].label, scale);
-        drawText(buttons[i].label, x - w / 2, y - 8.0f, scale, BTN_TEXT);   // label centred on the box
+        float w = textWidth(buttons[i].label, scale);                   // to centre the label
+        glm::vec4 textColor = active ? accent : BTN_TEXT;               // active label in the accent colour
+        drawText(buttons[i].label, x - w / 2, y - 6.0f, scale, textColor);   // label centred (a bit higher: bar below)
     }
 }

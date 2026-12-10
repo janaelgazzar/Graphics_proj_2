@@ -1,10 +1,10 @@
 // LightManager.cpp
-// FROM: Lab 5 6_multiple_lights.cpp render loop (every setVec3 / setFloat light line; here the 4 copies became a loop)
+// FROM: Lab 5 6_multiple_lights.cpp render loop (every setVec3 / setFloat light line, in the same order:
+//       directional light, point lights 1-4, spot light). The values come from the scene instead of numbers in the code.
 // NEW: lampBrightness and the + / - keys
 #include "LightManager.h"
 #include "Input.h"
 #include "Config.h"
-#include <string>
 
 float lampBrightness = 1.0f;          // multiplies the point lights' diffuse colour
 
@@ -22,17 +22,41 @@ void uploadLights(Shader& shader, const SceneLights& L) {
     shader.setVec3("dirLight.diffuse", L.dir.diffuse);
     shader.setVec3("dirLight.specular", L.dir.specular);
 
-    // point lights: same names as Lab 5 but in a loop, "pointLights[0].position", "pointLights[1].position" ...
-    for (int i = 0; i < NR_POINT_LIGHTS; i++) {
-        std::string n = "pointLights[" + std::to_string(i) + "].";   // don't forget the dot after the bracket
-        shader.setVec3(n + "position", L.points[i].position);
-        shader.setVec3(n + "ambient", L.points[i].ambient);
-        shader.setVec3(n + "diffuse", L.points[i].diffuse * lampBrightness);    // the + / - keys change this
-        shader.setVec3(n + "specular", L.points[i].specular * lampBrightness);
-        shader.setFloat(n + "constant", L.points[i].constant);
-        shader.setFloat(n + "linear", L.points[i].linear);
-        shader.setFloat(n + "quadratic", L.points[i].quadratic);
-    }
+    // point light 1
+    shader.setVec3("pointLights[0].position", L.points[0].position);
+    shader.setVec3("pointLights[0].ambient", L.points[0].ambient);
+    shader.setVec3("pointLights[0].diffuse", L.points[0].diffuse * lampBrightness);     // NEW: the + / - keys change this
+    shader.setVec3("pointLights[0].specular", L.points[0].specular * lampBrightness);
+    shader.setFloat("pointLights[0].constant", L.points[0].constant);
+    shader.setFloat("pointLights[0].linear", L.points[0].linear);
+    shader.setFloat("pointLights[0].quadratic", L.points[0].quadratic);
+
+    // point light 2
+    shader.setVec3("pointLights[1].position", L.points[1].position);
+    shader.setVec3("pointLights[1].ambient", L.points[1].ambient);
+    shader.setVec3("pointLights[1].diffuse", L.points[1].diffuse * lampBrightness);     // NEW: the + / - keys change this
+    shader.setVec3("pointLights[1].specular", L.points[1].specular * lampBrightness);
+    shader.setFloat("pointLights[1].constant", L.points[1].constant);
+    shader.setFloat("pointLights[1].linear", L.points[1].linear);
+    shader.setFloat("pointLights[1].quadratic", L.points[1].quadratic);
+
+    // point light 3
+    shader.setVec3("pointLights[2].position", L.points[2].position);
+    shader.setVec3("pointLights[2].ambient", L.points[2].ambient);
+    shader.setVec3("pointLights[2].diffuse", L.points[2].diffuse * lampBrightness);     // NEW: the + / - keys change this
+    shader.setVec3("pointLights[2].specular", L.points[2].specular * lampBrightness);
+    shader.setFloat("pointLights[2].constant", L.points[2].constant);
+    shader.setFloat("pointLights[2].linear", L.points[2].linear);
+    shader.setFloat("pointLights[2].quadratic", L.points[2].quadratic);
+
+    // point light 4
+    shader.setVec3("pointLights[3].position", L.points[3].position);
+    shader.setVec3("pointLights[3].ambient", L.points[3].ambient);
+    shader.setVec3("pointLights[3].diffuse", L.points[3].diffuse * lampBrightness);     // NEW: the + / - keys change this
+    shader.setVec3("pointLights[3].specular", L.points[3].specular * lampBrightness);
+    shader.setFloat("pointLights[3].constant", L.points[3].constant);
+    shader.setFloat("pointLights[3].linear", L.points[3].linear);
+    shader.setFloat("pointLights[3].quadratic", L.points[3].quadratic);
 
     // spot light
     shader.setVec3("spotLight.position", L.spot.position);

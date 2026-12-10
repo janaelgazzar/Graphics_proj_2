@@ -68,6 +68,7 @@ void loadSceneB(Scene& s) {
     s.interactables.back().camPos    = s.interactables.back().camTarget + glm::vec3(1.7f, 1.0f, -1.0f);   // from the foot side, a bit above
     s.interactables.push_back(makeInteractable(3, s.objects[3], 1.6f, 35.0f, glm::vec3(2.4f, 0.4f, 0.0f),
                                                moveAnim(glm::vec3(0.0f, 0.0f, 1.0f), 0.9f), "Privacy screen"));   // 2. privacy screen slides along
+    s.interactables.back().sound = SOUND_CURTAIN;                  // NEW: it's a curtain, so the curtain sound plays
     s.interactables.push_back(makeInteractable(7, s.objects[7], 1.4f, 30.0f, glm::vec3(0.0f, 0.6f, 1.6f),
                                                swingAnim(30.0f), "Armchair"));                  // 3. armchair turns a little (30 degrees) and back
     s.interactables.push_back(makeInteractable(bulb, s.objects[bulb], 1.6f, 30.0f, glm::vec3(0.85f, 0.3f, 0.1f),
@@ -86,7 +87,14 @@ void loadSceneB(Scene& s) {
     s.lights.dir.diffuse   = glm::vec3(0.52f, 0.52f, 0.54f);          // neutral, very slightly cool white
     s.lights.dir.specular  = glm::vec3(0.2f);
 
-    // 2. point lights: two soft white ceiling lamps (attenuation 1 / 0.09 / 0.032 from the Lab 5 table)
+    // 2. point lights: four soft white lamps (attenuation 1 / 0.09 / 0.032 from the Lab 5 table)
+    // FROM: Lab 5 6_multiple_lights.cpp (pointLightPositions[]: one position per point light)
+    glm::vec3 pointLightPositions[NR_POINT_LIGHTS] = {
+        glm::vec3(-2.9f, 0.85f, -0.6f),   // just in front of the desk lamp's bulb (it brightens when the lamp is on)
+        glm::vec3( 1.8f, 1.8f,  -0.5f),   // over the sofa corner
+        glm::vec3(-1.8f, 1.8f,   0.4f),   // over the bed
+        glm::vec3( 0.8f, 1.8f,   1.6f)    // by the door
+    };
     for (int i = 0; i < NR_POINT_LIGHTS; i++) {
         s.lights.points[i].constant  = 1.0f;
         s.lights.points[i].linear    = 0.09f;
@@ -94,9 +102,8 @@ void loadSceneB(Scene& s) {
         s.lights.points[i].ambient   = glm::vec3(0.02f);
         s.lights.points[i].diffuse   = glm::vec3(0.22f, 0.23f, 0.26f);
         s.lights.points[i].specular  = glm::vec3(0.3f);
+        s.lights.points[i].position  = pointLightPositions[i];
     }
-    s.lights.points[0].position = glm::vec3(-2.9f, 0.85f, -0.6f);     // just in front of the desk lamp's bulb (it brightens when the lamp is on)
-    s.lights.points[1].position = glm::vec3( 1.8f, 1.8f, -0.5f);      // over the sofa corner
 
     // 3. spot light: flashlight, a bit narrower and warm (soft, the room is already lit)
     s.lights.spot.cutOffDeg      = 10.0f;

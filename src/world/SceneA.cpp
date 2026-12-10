@@ -46,6 +46,7 @@ void loadSceneA(Scene& s) {
     // NEW: each has its own range, angle and camera spot (required). Animation types used here: swing (rotation) + translation.
     s.interactables.push_back(makeInteractable(2, s.objects[2], 2.5f, 35.0f, glm::vec3(2.5f, 0.25f, 0.4f),
                                                swingAnim(85.0f), "Door"));                      // 1. door swings open into the corridor
+    s.interactables.back().sound = SOUND_DOOR;                      // NEW: door creak instead of the normal interact sound
     s.interactables.push_back(makeInteractable(3, s.objects[3], 2.5f, 35.0f, glm::vec3(2.0f, 0.7f, 0.9f),
                                                moveAnim(glm::vec3(1.0f, 0.0f, 0.0f), 0.8f), "Wheelchair"));   // 2. wheelchair slides out and back
     // 3. fire extinguisher is picked up: it rises ~0.9 m and comes 0.45 m towards you (chest height), turns a bit
@@ -75,7 +76,14 @@ void loadSceneA(Scene& s) {
     s.lights.dir.diffuse   = glm::vec3(0.55f, 0.55f, 0.53f);          // neutral white
     s.lights.dir.specular  = glm::vec3(0.2f);
 
-    // 2. point lights: two ceiling light panels, cool white (attenuation 1 / 0.09 / 0.032 from the Lab 5 table)
+    // 2. point lights: four ceiling light panels, cool white (attenuation 1 / 0.09 / 0.032 from the Lab 5 table)
+    // FROM: Lab 5 6_multiple_lights.cpp (pointLightPositions[]: one position per point light)
+    glm::vec3 pointLightPositions[NR_POINT_LIGHTS] = {
+        glm::vec3(0.0f, 2.0f,  7.5f),     // near the start of the corridor
+        glm::vec3(0.0f, 2.0f,  2.5f),     // over the benches
+        glm::vec3(0.0f, 2.0f, -2.5f),     // by the hospital door
+        glm::vec3(0.0f, 2.0f, -7.5f)      // near the EXIT doors
+    };   // one lamp every 5 m, a bit under the ceiling (lower = no bright spot on the ceiling)
     for (int i = 0; i < NR_POINT_LIGHTS; i++) {
         s.lights.points[i].constant  = 1.0f;
         s.lights.points[i].linear    = 0.09f;
@@ -83,9 +91,8 @@ void loadSceneA(Scene& s) {
         s.lights.points[i].ambient   = glm::vec3(0.02f);
         s.lights.points[i].diffuse   = glm::vec3(0.22f, 0.23f, 0.26f);   // soft cool fluorescent glow
         s.lights.points[i].specular  = glm::vec3(0.3f);
+        s.lights.points[i].position  = pointLightPositions[i];
     }
-    s.lights.points[0].position = glm::vec3(0.0f, 2.0f,  4.5f);       // under the panel over the benches (lower = no bright spot on the ceiling)
-    s.lights.points[1].position = glm::vec3(0.0f, 2.0f, -4.5f);       // under the panel near the elevator
 
     // 3. spot light: the player's flashlight (position/direction are set every frame in Game.cpp)
     s.lights.spot.cutOffDeg      = 12.5f;                             // Lab 5 inner angle

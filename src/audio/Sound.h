@@ -3,7 +3,7 @@
 // FROM: Project 1 Sound.h (same functions, including the volume / mute ones for the menu; new sound list)
 
 // one-shot sound effects (files that don't exist yet are just silent)
-enum SoundID { SOUND_STEP, SOUND_INTERACT, SOUND_WALL, SOUND_VIEW, SOUND_SCENE, SOUND_CLICK };
+enum SoundID { SOUND_STEP, SOUND_INTERACT, SOUND_WALL, SOUND_VIEW, SOUND_SCENE, SOUND_CLICK, SOUND_CURTAIN, SOUND_DOOR };
 
 void initSound();                    // once at startup (if it fails, the game just has no sound)
 void shutdownSound();                // once at the end

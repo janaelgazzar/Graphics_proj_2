@@ -46,16 +46,18 @@ void drawPauseMenu() {
     const char* title = "PAUSED";
     float scale = 1.2f;
     drawText(title, CENTER_X - textWidth(title, scale) / 2.0f, 560, scale, WHITE);   // title centred
+    drawRect(CENTER_X, 545, 220, 3, UI_BLUE);                                         // NEW: thin blue line under the title
 
     const char* volumeLabel = "VOLUME";
     drawText(volumeLabel, CENTER_X - textWidth(volumeLabel, 0.45f) / 2.0f, 500, 0.45f, TEXT_GREY);
 
-    // volume bar: black background, red part as wide as the volume (Project 1 SoundMenu)
+    // volume bar: dark background with a faint outline, blue part as wide as the volume (Project 1 SoundMenu)
     float fillW = BAR_W * getVolume();
     float barLeft = CENTER_X - BAR_W / 2.0f;
-    drawRect(CENTER_X, 470, BAR_W, BAR_H, BLACK);
+    drawRect(CENTER_X, 470, BAR_W + 3, BAR_H + 3, VIEW_OUTLINE);           // outline (a slightly bigger box, like the buttons)
+    drawRect(CENTER_X, 470, BAR_W, BAR_H, VIEW_FACE);                      // dark background
     if (fillW > 0.0f)
-        drawRect(barLeft + fillW / 2.0f, 470, fillW, BAR_H, HORROR_RED);   // grows from the left edge
+        drawRect(barLeft + fillW / 2.0f, 470, fillW, BAR_H, UI_BLUE);      // grows from the left edge
 
     // the labels say what is on now (Project 1 SoundMenu)
     musicButton.label = isMusicMuted() ? "MUSIC: OFF" : "MUSIC: ON";
