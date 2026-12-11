@@ -1,5 +1,4 @@
-// Scene.cpp: shared drawing code for both rooms
-// FROM: Lab 5 6_multiple_lights.cpp render loop (a for loop that draws every object with its own model matrix)
+
 #include "Scene.h"
 
 void drawScene(Scene& scene, Shader& shader) {

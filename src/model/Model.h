@@ -1,49 +1,43 @@
 #pragma once
-// Model.h: Assimp reads a .obj/.fbx file, we walk its node tree and turn every aiMesh into our Mesh.
-// FROM: Model Loading lab model.h (whole class + TextureFromFile, same code)
-// NEW: boxMin / boxMax (lowest and highest corner of the model), so we can put things ON the floor
-// NEW: STB_IMAGE_IMPLEMENTATION moved to Texture.cpp (see the note below)
-// learnopengl.com/Model-Loading/Assimp and /Model-Loading/Model
+
 
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 
-#include <assimp/Importer.hpp>   // Assimp::Importer
-#include <assimp/scene.h>        // aiScene, aiNode, aiMesh
+#include <assimp/Importer.hpp>   // to get Assimp::Importer 3ashan ye2ra el file
+#include <assimp/scene.h>        // this gives el data types that the importer returns
 #include <assimp/postprocess.h>  // aiProcess_ flags
 
-// stb_image's code is compiled ONCE in Texture.cpp (STB_IMAGE_IMPLEMENTATION is there, not here).
-// The lab defined it here, but the lab had only one .cpp; we include Model.h from many .cpp files.
-#include "stb_image.h"
 
-#include "Mesh.h"
+#include "stb_image.h" // to read images into memory the lab uses it in Texture.h, we use it here too
+
+#include "Mesh.h"                       
 #include "Shader.h"
-#include "Texture.h"              // NEW: makeColourTexture
+#include "Texture.h"              
 
 #include <string>
 #include <vector>
 #include <iostream>
-#include <cstring>               // strcmp
-#include <cfloat>                // FLT_MAX
-#include <fstream>               // NEW: std::ifstream, to check a texture file exists
+#include <cstring>               
+#include <cfloat>                
+#include <fstream>               
 
 unsigned int TextureFromFile(const char* path, const std::string& directory);
-std::string findTextureFile(const std::string& rawPath, const std::string& directory);
+std::string findTextureFile(const std::string& rawPath, const std::string& directory);     // functions that will be implemented like any .h file
 
 class Model {
 public:
-    std::vector<Texture> textures_loaded;  // cache: don't load the same image twice
+    std::vector<Texture> textures_loaded;  // to see what i already loaded to avoid loading the same texture twice 
     std::vector<Mesh>    meshes;           // all the pieces of the model
-    std::string directory;                 // folder of the model file (textures are next to it)
-    // NEW (not in the lab): the bounding box
-    // NOT IN THE LABS OR LEARNOPENGL (Model Loading has no bounding box). It is only glm::min / glm::max over the
-    // vertices Assimp gives us. Lab way instead: type a Y offset by hand for every model in the scene files.
-    glm::vec3 boxMin = glm::vec3(FLT_MAX);   // NEW: smallest x,y,z of all vertices
-    glm::vec3 boxMax = glm::vec3(-FLT_MAX);  // NEW: biggest x,y,z of all vertices
+    std::string directory;                 // file path of the model
+    
+    //find the boundaries of the whole model to be able to allign it when placing it in the scene
+    glm::vec3 boxMin = glm::vec3(FLT_MAX);     //ben start b a very big number so for sure el minimum smaller than that 
+    glm::vec3 boxMax = glm::vec3(-FLT_MAX);    // the opposite we start witha ver small number to be able to get the maximum
 
-    Model() {}                             // NEW: empty model, filled in code (the test cubes in ModelLibrary.cpp)
+    Model() {}                             // empty constructor
 
-    Model(const std::string& path)
+    Model(const std::string& path)         //model constructor that takes a file path and loads the model from it
     {
         loadModel(path);
         if (meshes.empty()) {              // file not found / empty: avoid a crazy box
@@ -62,23 +56,25 @@ private:
     void loadModel(const std::string& path)
     {
         Assimp::Importer importer;
-        // Triangulate: everything becomes triangles. FlipUVs: images have (0,0) top-left, OpenGL bottom-left.
-        // GenNormals: invent normals for models that have none (lighting needs them).
-        const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_GenNormals);
+        
+        //when assimp reads a file it returns a pointer to a scene that contains all the data of the model 
+        const aiScene* scene = importer.ReadFile(path, 
+                                                aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_GenNormals);  //tell the importer to triangulate the faces, flip the UVs and generate normals if they are missing
 
+        //no scene || it loaded but no all of it || there's no root to start with 
         if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)   // failed to load
         {
             std::cout << "ERROR::ASSIMP:: " << path << " : " << importer.GetErrorString() << std::endl;
             return;
         }
-        directory = path.substr(0, path.find_last_of('/'));   // "assets/models/sofa/sofa.obj" -> "assets/models/sofa"
+        directory = path.substr(0, path.find_last_of('/'));   // "assets/models/sofa/sofa.obj" -> "assets/models/sofa" to just get the folder path not the file itsdelf
 
         processNode(scene->mRootNode, scene);                 // start at the root of the tree
     }
 
     // Assimp keeps meshes in a tree of nodes. We just collect every mesh from every node into one list.
     void processNode(aiNode* node, const aiScene* scene)
-    {
+    {                                //total number of meshes for this node
         for (unsigned int i = 0; i < node->mNumMeshes; i++)           // this node's meshes
         {
             aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
@@ -88,94 +84,89 @@ private:
             processNode(node->mChildren[i], scene);
     }
 
-    // Converts one aiMesh (Assimp's format) into our Vertex / index / Texture lists
+    // Converts one aiMesh (Assimp's format) into our Vertex,  index , Texture lists
     Mesh processMesh(aiMesh* mesh, const aiScene* scene)
     {
-        std::vector<Vertex> vertices;
-        std::vector<unsigned int> indices;
-        std::vector<Texture> textures;
+        std::vector<Vertex> vertices;              // 1 per corner
+        std::vector<unsigned int> indices;         // 3 per triangle
+        std::vector<Texture> textures;             // pictures used for this mesh 
 
         for (unsigned int i = 0; i < mesh->mNumVertices; i++)        // every vertex
         {
             Vertex vertex;
-            vertex.Position = glm::vec3(mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z);
-            boxMin = glm::min(boxMin, vertex.Position);               // NEW: grow the bounding box
+            vertex.Position = glm::vec3(mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z);  //copy the x,yz of every corner into a normal vector
+            //for every vertex check if it is the smallest/biggest values yet ti update bounding box
+            boxMin = glm::min(boxMin, vertex.Position);               
             boxMax = glm::max(boxMax, vertex.Position);
 
             if (mesh->HasNormals())
-                vertex.Normal = glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y, mesh->mNormals[i].z);
+                vertex.Normal = glm::vec3(mesh->mNormals[i].x, mesh->mNormals[i].y, mesh->mNormals[i].z);    //get the normal vector of every corner if it exists
             else
                 vertex.Normal = glm::vec3(0.0f, 1.0f, 0.0f);
 
             if (mesh->mTextureCoords[0])                              // only the first set of uvs
-                vertex.TexCoords = glm::vec2(mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y);
+                vertex.TexCoords = glm::vec2(mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y);  //sets the uv for every corner 
             else
                 vertex.TexCoords = glm::vec2(0.0f, 0.0f);
 
-            vertices.push_back(vertex);
+            vertices.push_back(vertex);   //as the lab says we have to push the vertex into the list of vertices for this mesh
         }
 
         for (unsigned int i = 0; i < mesh->mNumFaces; i++)           // every triangle -> 3 indices
         {
             aiFace face = mesh->mFaces[i];
             for (unsigned int j = 0; j < face.mNumIndices; j++)
-                indices.push_back(face.mIndices[j]);
+                indices.push_back(face.mIndices[j]);                 //to have 1 list of indices for the whole mesh instead of 1 list per triangle
         }
-
+                                    //all materials are stored in the scene, each mesh has an index to its material
         aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];   // the mesh's material (its textures)
-        std::vector<Texture> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse");
+        // loadMaterialTextures takes (material, texture type, sampler name) .
+        std::vector<Texture> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE, "texture_diffuse"); 
+        //insert these textres after the last one in the list of textures
         textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
         std::vector<Texture> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR, "texture_specular");
         textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
-        // NEW: glow map (map_Ke in the .mtl). Only used as a mask: it marks screens, so an interaction can colour just them
+        //glows picture like the heartbeat interaction 
         std::vector<Texture> emissiveMaps = loadMaterialTextures(material, aiTextureType_EMISSIVE, "texture_emissive");
         textures.insert(textures.end(), emissiveMaps.begin(), emissiveMaps.end());
 
-        // NOT IN THE LABS: the lab just prints "Texture failed to load" and leaves the mesh without a texture.
-        // We keep this fallback because one .mtl (Hospital+waiting+room_main) points at a file that is not on this
-        // computer, and without it that mesh would show a neighbouring mesh's picture.
-        // NEW: no diffuse image (material has none, or the file is missing) -> use the material's colour (Kd in the .mtl)
-        // as a 1x1 texture. Without this the mesh would sample whatever texture the previous mesh left bound.
-        if (diffuseMaps.empty()) {
-            aiColor3D kd(0.8f, 0.8f, 0.8f);
-            material->Get(AI_MATKEY_COLOR_DIFFUSE, kd);
-            Texture colour;
-            colour.id = makeColourTexture(kd.r, kd.g, kd.b);
-            colour.type = "texture_diffuse";
-            colour.path = "colour";
-            textures.insert(textures.begin(), colour);
+        // just in case the model has no diffuse texture, we make a 1x1 texture of the material's diffuse colour (or grey if it doesn't have one)
+        if (diffuseMaps.empty()) {                              // no color picture came back?
+            aiColor3D kd(0.8f, 0.8f, 0.8f);                    // start with light grey, just in case
+            material->Get(AI_MATKEY_COLOR_DIFFUSE, kd);        // read the label's plain color (Kd) into kd
+            Texture colour;                                    // make a new picture entry
+            colour.id = makeColourTexture(kd.r, kd.g, kd.b);   // a 1×1 picture of that color, on the GPU
+            colour.type = "texture_diffuse";                   // tag it as THE color picture
+            colour.path = "colour";                            // a placeholder name
+            textures.insert(textures.begin(), colour);         // put it FIRST in the bag
         }
 
         return Mesh(vertices, indices, textures);
     }
 
-    // Loads all textures of one type from a material, reusing any we already loaded
+    // reads the picture names from the material, avoids loading the same one twice
     std::vector<Texture> loadMaterialTextures(aiMaterial* mat, aiTextureType type, const std::string& typeName)
     {
         std::vector<Texture> textures;
+                                        //for this type of texture check how many pictures are there in the material
         for (unsigned int i = 0; i < mat->GetTextureCount(type); i++)
         {
             aiString str;
             mat->GetTexture(type, i, &str);                          // file name of the texture
 
             bool alreadyLoaded = false;
-            for (unsigned int j = 0; j < textures_loaded.size(); j++)   // already loaded?
+            for (unsigned int j = 0; j < textures_loaded.size(); j++)   // check what i already have
             {
-                if (std::strcmp(textures_loaded[j].path.c_str(), str.C_Str()) == 0)
+                if (std::strcmp(textures_loaded[j].path.c_str(), str.C_Str()) == 0) //compares the file name and everything i already have 
                 {
                     textures.push_back(textures_loaded[j]);          // reuse it
                     alreadyLoaded = true;
                     break;
                 }
             }
-            if (!alreadyLoaded)                                       // new: load it from disk
+            if (!alreadyLoaded)  // new
             {
-                // NOT IN THE LABS: LearnOpenGL's Model page only says to edit the .mtl by hand when a path is wrong.
-                // The lab way = open the .mtl, change the path to the file name and keep the image next to the model.
-                // We do it in code so nobody has to edit the models.
-                // NEW: models exported on someone else's PC point at their own folders (e.g. "D:\Blender\...\wood.png").
-                // We look for the file NAME next to the model instead, and skip the texture if it isn't there.
-                std::string file = findTextureFile(str.C_Str(), directory);
+                std::string file = findTextureFile(str.C_Str(), directory); 
                 if (file.empty()) {
                     std::cout << "Texture not found (using material colour): " << str.C_Str() << std::endl;
                     continue;
@@ -192,46 +183,46 @@ private:
     }
 };
 
-// NEW: some .mtl files point at folders on the PC they were made on (e.g. "C:/Users/someone/.../wood.png").
-// If the path as written isn't next to the model, try just the file name. Returns "" if neither exists.
+                                    //which picture , the folder of ethe model
 inline std::string findTextureFile(const std::string& path, const std::string& directory)
 {
-    if (std::ifstream(directory + '/' + path).good()) return path;              // the path as written
-    std::string name = path.substr(path.find_last_of("/\\") + 1);              // "C:/x/y/wood.png" -> "wood.png"
-    if (std::ifstream(directory + '/' + name).good()) return name;              // just the name, next to the model
+    if (std::ifstream(directory + '/' + path).good()) 
+        return path;              // the path as written
+    std::string name = path.substr(path.find_last_of("/\\") + 1);              //if the full file path was given just gibe the file name 
+    if (std::ifstream(directory + '/' + name).good())   //if i can find the file in the model's folder
+        return name;              // just the name, next to the model
     return "";
 }
 
-// Loads an image next to the model into an OpenGL texture (same as the lab)
+// takes an image and tuens it inro a texture on the gpu, returns the texture id. 
 inline unsigned int TextureFromFile(const char* path, const std::string& directory)
 {
-    std::string filename = directory + '/' + std::string(path);
+    std::string filename = directory + '/' + std::string(path); // makes full location
 
-    unsigned int textureID;
-    glGenTextures(1, &textureID);
+    unsigned int textureID;   //have a texture id 
+    glGenTextures(1, &textureID);    //emptyy texture on the gpu and links it to the id
 
     int width, height, nrComponents;
-    // BACK TO THE LAB: the last number is 0 = keep the file's own number of channels (Model Loading lab model.h).
+    //long list of numbers 
     unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);   // read the image
     if (data)
     {
-        // FROM: Model Loading lab model.h (the format follows the channel count: 1 = GL_RED, 3 = GL_RGB, 4 = GL_RGBA)
+        // From lab depending on number of chaneels what is my format
         GLenum format = GL_RGB;
-        if (nrComponents == 1)      format = GL_RED;
-        else if (nrComponents == 3) format = GL_RGB;
-        else if (nrComponents == 4) format = GL_RGBA;
-        else if (nrComponents == 2) format = GL_RG;                          // NEW (not in the lab): grey + alpha images
+        if (nrComponents == 1)      format = GL_RED;    //grey scale
+        else if (nrComponents == 3) format = GL_RGB;    //normal rgb
+        else if (nrComponents == 4) format = GL_RGBA;   //rgb + alpha
+        else if (nrComponents == 2) format = GL_RG;     // grey + alpha images
 
-        // NOT IN THE LABS (needs OpenGL knowledge from LearnOpenGL's Text Rendering chapter, which uses the same call):
-        // OpenGL reads each row of pixels starting at a multiple of 4 bytes by default. A 3-channel image whose width
-        // is not a multiple of 4 then comes out skewed, so we tell it to read the rows tightly packed.
-        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+        // from LearnOpenGL's Text Rendering chapter
+  
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);   //failsafe if it is not a multiple of 4 bytes per row (like 1,2,3) it will still work
 
-        glBindTexture(GL_TEXTURE_2D, textureID);
+        glBindTexture(GL_TEXTURE_2D, textureID);  //say which texture i want to work with
         glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);   // upload (lab line)
-
-        // NOT IN THE LABS: with GL_RED only the red channel exists, so a grey image would show up red in our shader
-        // (vec3(texture(...)) = (r, 0, 0)). The swizzle says "green and blue read the red channel too" = grey again.
+                     //picture,0=full size , format (how to store), wisth,height, format how data is arranged, each number is 1 byte, pixels
+        
+        //failsafe to fix greys cale             
         if (nrComponents == 1) {
             GLint swizzle[4] = { GL_RED, GL_RED, GL_RED, GL_ONE };
             glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzle);
@@ -239,6 +230,7 @@ inline unsigned int TextureFromFile(const char* path, const std::string& directo
             GLint swizzle[4] = { GL_RED, GL_RED, GL_RED, GL_GREEN };
             glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzle);
         }
+        //when decreasing ythe size use less pixels 
         glGenerateMipmap(GL_TEXTURE_2D);                                                            // smaller copies for far away
 
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);                // repeat outside 0..1
