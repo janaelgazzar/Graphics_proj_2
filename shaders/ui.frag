@@ -1,7 +1,5 @@
 #version 330 core
-// ui.frag
-// FROM: Lab 3 main.cpp fragment shader (u_Highlight: mix(vColor, vec3(1.0, 1.0, 0.0), u_Highlight) turns it yellow)
-// FROM: Lab 2 main.cpp (u_Tint: the colour comes from a uniform)
+
 out vec4 FragColor;
 
 uniform vec4 u_Color;                      // rectangle colour (alpha < 1 = see-through)

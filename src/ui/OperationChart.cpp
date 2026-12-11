@@ -1,8 +1,4 @@
-// OperationChart.cpp
-// FROM: Project 1 HUD.cpp (drawText at screen positions, drawRect behind the text)
-// NEW: drawn to look like the board's texture (assets/models/sceneA/corridor/notice_board.png):
-//      a grey frame, cork inside, and paper notes in white / yellow / blue / pink, each with a red pin
-//      and grey ruled lines. Here every note is one operation.
+
 #include <string>
 #include <algorithm>             // std::min
 #include "OperationChart.h"
@@ -19,7 +15,7 @@ struct Operation {
     const char* surgeon;
 };
 
-// the board's content (all names are made up). Change the text here; long text shrinks to fit its note.
+// the board's content
 const int NOTES = 6;
 static const Operation operations[NOTES] = {
     { "08:00", "Appendectomy",        "OR 1", "Omar Hassan",   "Dr. Laila Mansour" },
@@ -46,20 +42,20 @@ static const glm::vec4 paper[NOTES] = {
     glm::vec4(0.98f, 0.94f, 0.65f, 1.0f),   // yellow
     glm::vec4(0.97f, 0.97f, 0.94f, 1.0f),   // white
 };
-// small offsets so the notes look pinned by hand, not in a perfect grid (like the texture)
+// small offsets so the notes look pinned by hand
 static const float jitterX[NOTES] = { -8.0f, 10.0f, -4.0f,  6.0f, -10.0f,  4.0f };
 static const float jitterY[NOTES] = {  6.0f, -6.0f, 10.0f, -8.0f,   4.0f, -2.0f };
 
 const float NOTE_W = 270.0f, NOTE_H = 225.0f;
 
-// writes one line on a note, shrinking it if it would not fit, with a ruled line under it
+// writes one line on a note
 static void noteLine(const std::string& text, float left, float y, float maxScale, glm::vec4 color) {
     float scale = std::min(maxScale, (NOTE_W - 36.0f) / textWidth(text, 1.0f));   // fit inside the note
     drawText(text, left, y, scale, color);
     drawRect(left + (NOTE_W - 36.0f) / 2.0f, y - 6.0f, NOTE_W - 36.0f, 2.0f, LINE_COLOR);
 }
 
-static void drawNote(int i, float cx, float cy) {
+static void drawNote(int i, float cx, float cy) {   // this is for every note
     const Operation& op = operations[i];
     drawRect(cx + 5.0f, cy - 5.0f, NOTE_W, NOTE_H, SHADOW);          // shadow under the paper
     drawRect(cx, cy, NOTE_W, NOTE_H, paper[i]);                      // the paper
@@ -76,25 +72,22 @@ static void drawNote(int i, float cx, float cy) {
 void drawOperationChart() {
     float cx = SCREEN_W / 2.0f, cy = SCREEN_H / 2.0f + 10.0f;
 
-    // 1. the board: grey frame, cork inside
+    //whole boars
     drawRect(cx, cy, 990.0f, 600.0f, FRAME_GREY);
     drawRect(cx, cy, 960.0f, 570.0f, CORK);
-
-    // 2. title on top of the frame
-    std::string title = "OPERATION SCHEDULE";
+    std::string title = "OPERATION SCHEDULE"; //title
     float tw = textWidth(title, 0.6f);
     drawRect(cx, cy + 300.0f + 26.0f, tw + 40.0f, 46.0f, PANEL_DARK);
     drawText(title, cx - tw / 2.0f, cy + 300.0f + 12.0f, 0.6f, WHITE);
 
-    // 3. the notes: 3 columns x 2 rows
-    for (int i = 0; i < NOTES; i++) {
+    
+    for (int i = 0; i < NOTES; i++) {  // draw each note in a 3x2 grid
         int col = i % 3, row = i / 3;
         float nx = cx + (col - 1) * 305.0f + jitterX[i];
         float ny = cy + (row == 0 ? 140.0f : -140.0f) + jitterY[i];
         drawNote(i, nx, ny);
     }
 
-    // 4. how to close it
     std::string hint = "Press E to close";
     float hw = textWidth(hint, 0.42f);
     drawRect(cx, cy - 300.0f - 24.0f, hw + 30.0f, 34.0f, PANEL_DARK);
