@@ -1,33 +1,30 @@
 #pragma once
-// Lights.h: the same fields as the structs in lighting.frag, so uploading is 1-to-1
-// FROM: Lab 5 6_multiple_lights.cpp (the DirLight / PointLight / SpotLight structs of its fragment shader, copied to C++)
-// NEW: SceneLights (one bundle per room) and the cone angles kept in degrees
 #include <glm/glm.hpp>
+//data describes light then scenes fill light manager sends lel shader and frag uses
+const int NR_POINT_LIGHTS = 4;    //like lab 5 4 point lights per room match the shadersone
 
-const int NR_POINT_LIGHTS = 4;    // Lab 5: 4 point lights (must match #define NR_POINT_LIGHTS in lighting.frag)
-
-struct DirLight {                 // sun / moon
-    glm::vec3 direction;          // which way the light travels
-    glm::vec3 ambient;            // light that is everywhere (so shadows are not pitch black)
-    glm::vec3 diffuse;            // main colour of the light
-    glm::vec3 specular;           // colour of the shiny spot
+struct DirLight { //shams masalan same dir le kolo bec infinitwly far. no pos
+    glm::vec3 direction;  //way the light travels
+    glm::vec3 ambient;  //little light fe kol 7eta so el shadows mesh pure black keda
+    glm::vec3 diffuse;    // main colour of the light we brightness its a3la lama i face this light
+    glm::vec3 specular;  // colour of the shiny spot
 };
 
-struct PointLight {               // lamp / fire
+struct PointLight {    // lamp. fades lama neb3ed shines in all directions so no dir
     glm::vec3 position;
-    float constant;               // attenuation: 1.0 / 0.09 / 0.032 = reaches ~50 units (Lab 5 table)
-    float linear;
-    float quadratic;
-    glm::vec3 ambient;
+    float constant;  //no infinite brughtness close lel bulb  // attenuation how it gets weaker further 1.0/0.09/0.032 50 m like lab 5
+    float linear;//steady fade
+    float quadratic;//faster fade further i go
+    glm::vec3 ambient;//same as fo2
     glm::vec3 diffuse;
     glm::vec3 specular;
 };
 
-struct SpotLight {                // flashlight / stage light
-    glm::vec3 position;
-    glm::vec3 direction;
-    float cutOffDeg;              // inner cone angle in DEGREES (we send cos() of it to the shader)
-    float outerCutOffDeg;         // outer cone angle in degrees
+struct SpotLight {   //flashlight
+    glm::vec3 position;//where it is. lights a cone
+    glm::vec3 direction;//points hwere
+    float cutOffDeg;   // inner cone angle in deg send cos of itlel shader.gowa full brightness
+    float outerCutOffDeg;   //outer cone angle.bw them it fades
     float constant;
     float linear;
     float quadratic;
@@ -36,8 +33,8 @@ struct SpotLight {                // flashlight / stage light
     glm::vec3 specular;
 };
 
-struct SceneLights {              // all the lights of one scene
-    DirLight dir;
+struct SceneLights {  //kol lights of a room
+    DirLight dir;//1 dir array of 4 point and 1 sot
     PointLight points[NR_POINT_LIGHTS];
     SpotLight spot;
 };

@@ -1,8 +1,4 @@
-// Game.cpp
-// FROM: Project 1 Game.cpp (the idea: one file with init / update / draw for the whole game)
-// FROM: Lab 5 6_multiple_lights.cpp + Model Loading main.cpp render loop
-//       (use shader -> set view, projection, viewPos, lights -> for each object set its model matrix and draw)
-// NEW: the update order (keys -> player -> horror -> interactions -> camera layers) and the 2D pass on top
+
 #include <glad/glad.h>
 #include "Game.h"
 #include "Config.h"
@@ -24,115 +20,113 @@
 #include "PauseMenu.h"
 #include "Sound.h"
 
-static Shader* lightingShader = nullptr;    // made in initGame (a Shader needs OpenGL to exist first)
-static float stepTimer = 0.0f;              // time until the next footstep sound
-static bool wasHittingWall = false;         // was the player against a wall last frame?
+static Shader* lightingShader = nullptr;    //pointer bec a shader needs opengl first so we make it fel initGame msh hena
+static float stepTimer = 0.0f;              //wa2t le7ad el footstep el gaya
+static bool wasHittingWall = false;  //kan 5abat fel wall last frame? 3shan el sound yeshta8al once bas
 
 void initGame() {
-    lightingShader = new Shader(SHADER_DIR "lighting.vert", SHADER_DIR "lighting.frag");   // build the 3D shader
-    initUI();                                                // 2D rectangles for the buttons
-    initText(ASSET_DIR "fonts/roboto.ttf", 48);              // font (Project 1 text code; Roboto = plain, readable, free to share)
-    initSound();                                             // bonus sounds (silent if files are missing)
-    playMusic();
-    loadAllModels();                                         // load every model once, before the loop (lab rule)
+    lightingShader = new Shader(SHADER_DIR "lighting.vert", SHADER_DIR "lighting.frag");   //build el 3d shader men el 2 files
+    initUI();          //2d rectangles lel buttons
+    initText(ASSET_DIR "fonts/roboto.ttf", 48);       //loads text
+    initSound();      //sounds. law file msh mawgood silent bas no crash
+    playMusic();//bg music
+    loadAllModels();      //load kol el models once abl el loop (lab rule)
 
-    player.model = getModel("player");                       // the player's model
-    if (!player.model) {                                     // TEMP: no player model yet, a small backpack stands in
+    player.model = getModel("player");   //el doctor model
+    if (!player.model) {       //law msh la2yeeno use backpack makano
         player.model = getModel("test_backpack");
-        player.scale = 0.3f;
+        player.scale = 0.3f;//backpack kbeer so asa8ar
     }
 
-    initScenes();                                            // fill both rooms and put the player in room A
+    initScenes();  //fill el 2 rooms we put el player fe room A
 }
 
-static void changeScene(int index) {
-    cancelInteraction(activeScene());                        // stop anything playing in the old room
-    switchScene(index);                                      // go to the new room (player to its start point)
-    playSoundEffect(SOUND_SCENE);
+static void changeScene(int index) {//static = used fel file da bas
+    cancelInteraction(activeScene());       //stop ay interaction shaghala fel old room
+    switchScene(index);        //go lel room el gdeeda. player goes to its start point
+    playSoundEffect(SOUND_SCENE);//scene change sound
 }
 
 void updateGame(float dt) {
-    // ---- 0. pause menu (FROM: Project 1 StateManager: while paused only the menu updates, the game is frozen) ----
-    if (keyPressed(GLFW_KEY_ESCAPE)) togglePause();          // Esc opens / closes the pause menu
+    // pause menu like project 1 state manager: lama paused el menu bas updates el game frozen
+    if (keyPressed(GLFW_KEY_ESCAPE)) togglePause();   //esc opens/closes el menu
     if (gamePaused) {
-        updatePauseMenu();                                   // only the menu buttons work
-        return;                                              // skip everything below = the game is frozen
+        updatePauseMenu();         //el menu buttons bas sha8ala
+        return;   //skip kol el ta7t so el game frozen
     }
 
-    // ---- 1. one-shot keys ----
-    if (keyPressed(KEY_SCENE_1)) changeScene(0);             // 1 = room A (any time, any order)
-    if (keyPressed(KEY_SCENE_2)) changeScene(1);             // 2 = room B
-    if (keyPressed(KEY_HORROR)) toggleHorror();              // H = horror on/off, any room, any time
-    if (!interactionBusy()) updateViewButtons();             // T/F/G/P + mouse clicks (not during an interaction)
+    //keys pressed once
+    if (keyPressed(KEY_SCENE_1)) changeScene(0);    //1 = room A ay wa2t
+    if (keyPressed(KEY_SCENE_2)) changeScene(1);    //2 = room B
+    if (keyPressed(KEY_HORROR)) toggleHorror();   //H horror on/off
+    if (!interactionBusy()) updateViewButtons();  //T F G P + mouse clicks. msh during interaction
 
-    Scene& scene = activeScene();                            // the room we are in
+    Scene& scene = activeScene();     //el room ely e7na feeha. & = el real one msh copy
 
-    // ---- 2. player (frozen while an interaction plays) ----
+    //player frozen lama interaction sha8al
     if (!interactionBusy()) {
-        bool hitWall = updatePlayer(dt, scene.bounds, scene.moveSpeed);       // W/A/S/D + arrows, stay inside the walls
-        bool walking = keyHeld(KEY_FORWARD) || keyHeld(KEY_BACKWARD) || keyHeld(KEY_LEFT) || keyHeld(KEY_RIGHT);
-        stepTimer -= dt;
-        if (walking && stepTimer <= 0.0f) {                  // a footstep every 0.45 seconds while walking
+        bool hitWall = updatePlayer(dt, scene.bounds, scene.moveSpeed);  //wasd + arrows we stay gowa el walls. returns true law 5abat
+        bool walking = keyHeld(KEY_FORWARD) || keyHeld(KEY_BACKWARD) || keyHeld(KEY_LEFT) || keyHeld(KEY_RIGHT);//ay move key held
+        stepTimer -= dt;//count down
+        if (walking && stepTimer <= 0.0f) {     //footstep kol 0.45 sec while walking
             playSoundEffect(SOUND_STEP);
-            stepTimer = 0.45f;
+            stepTimer = 0.45f;//restart el timer
         }
-        if (hitWall && !wasHittingWall)                      // only the moment we hit the wall (like keyPressed),
-            playSoundEffect(SOUND_WALL);                     // so pushing against it doesn't repeat the sound
-        wasHittingWall = hitWall;                            // remember for next frame
+        if (hitWall && !wasHittingWall)    //awel frame bas ely 5abat feeh (zay keyPressed)
+            playSoundEffect(SOUND_WALL);   //so law fedelt pushing el sound msh bey repeat
+        wasHittingWall = hitWall;         //remember lel frame el gay
     }
 
-    // ---- 3. objects: horror first, then interactions (so an interaction wins on the same object) ----
+    // objects horror el awel then interactions so el interaction wins law same object
     updateHorror(dt, scene);
     updateInteractions(dt, scene);
-    updateLights(dt);                                        // + / - lamp brightness
+    updateLights(dt);        //+ / - lamp brightness
 
-    // ---- 4. camera, in layers ----
-    updateCamera();                                          // a) follow the player (first / third person)
-    applyCameraView(scene);                                  // b) Top / Front / Side replace it
-    updateCameraTransition(dt);                              // c) during an interaction: blend towards the object
+    //cam in layers kol wa7ed fo2 ely ablo replaces it
+    updateCamera();         //a follow el player first/third person
+    applyCameraView(scene);    //b top/front/side replace it
+    updateCameraTransition(dt);        //c during interaction cam blends to el object
 
-    // FROM: Lab 5 6_multiple_lights.cpp (spotLight.position = camera.Position, spotLight.direction = camera.Front)
-    // flashlight (spot light) = at the player's eyes, pointing where they look
-    scene.lights.spot.position = player.position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);
-    scene.lights.spot.direction = playerLookDir();
+    scene.lights.spot.position = player.position + glm::vec3(0.0f, EYE_HEIGHT, 0.0f);//fe 3eny. feet + eye height
+    scene.lights.spot.direction = playerLookDir();//points fein ma babos incl up/down
 }
 
-void drawGame(int fbWidth, int fbHeight) {
+void drawGame(int fbWidth, int fbHeight) {//show it kol frame
     Scene& scene = activeScene();
-    glm::vec3 bg = scene.clearColor;                          // room's background colour
-    if (horrorOn) bg = bg * 0.5f + glm::vec3(0.08f, 0.0f, 0.0f);   // horror: darker and red
-    glClearColor(bg.r, bg.g, bg.b, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);       // clear colours AND depth (3D needs the depth clear)
+    glm::vec3 bg = scene.clearColor;      //bg colour of el room
+    if (horrorOn) bg = bg * 0.5f + glm::vec3(0.08f, 0.0f, 0.0f);   //horror: half darker + shwayet red
+    glClearColor(bg.r, bg.g, bg.b, 1.0f);//colour to clear with
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);       //clear colours we depth. 3d needs depth clear or old frame blocks thi sframes objects
 
-    float aspect = (fbHeight > 0) ? (float)fbWidth / (float)fbHeight : 1.0f;   // width / height of the window
+    float aspect = (fbHeight > 0) ? (float)fbWidth / (float)fbHeight : 1.0f;   //width/height for no stetching. law height 0 (minimized) use 1 so no divide by 0
 
-    // ---- 3D pass ----
-    Shader& shader = *lightingShader;
-    shader.use();                                             // draw with the lighting shader
-    shader.setMat4("projection", getProjectionMatrix(aspect));   // camera -> screen (perspective or ortho)
-    shader.setMat4("view", getViewMatrix());                     // world -> camera
-    shader.setVec3("viewPos", cameraPos);                        // for the shiny highlights
-    shader.setFloat("material.shininess", 32.0f);                // Lab 5 value
+    //3d pass
+    Shader& shader = *lightingShader;//* gets el shader men el pointer
+    shader.use();       //draw with el lighting shader
+    shader.setMat4("projection", getProjectionMatrix(aspect));   //cam to screen. perspective or ortho
+    shader.setMat4("view", getViewMatrix());    //world to cam
+    shader.setVec3("viewPos", cameraPos);   //cam pos lel shiny spots
+    shader.setFloat("material.shininess", 32.0f);      //lab 5 value
 
-    SceneLights lights = scene.lights;                        // a COPY, so horror never changes the real values
-    // NEW: a lamp that is switched on (its tint goes above 1 = glowing) also lights the room with its point light
-    if (scene.lampObject >= 0) {
-        float glow = scene.objects[scene.lampObject].tint.r - 1.0f;          // 0 = off, up to 2 = fully on
-        if (glow > 0.0f) lights.points[scene.lampLight].diffuse += glm::vec3(1.0f, 0.85f, 0.6f) * (0.6f * glow);   // warm light
+    SceneLights lights = scene.lights;    //copyy so horror never changes el real values
+    //lamp switched on (tint > 1 means glowing) also lights el room with its point light
+    if (scene.lampObject >= 0) {//-1 = room mafeehash lamp
+        float glow = scene.objects[scene.lampObject].tint.r - 1.0f;  //0 = off le 2 = fully on
+        if (glow > 0.0f) lights.points[scene.lampLight].diffuse += glm::vec3(1.0f, 0.85f, 0.6f) * (0.6f * glow);   //add warm yellowish light lel point light bta3ha
     }
-    if (horrorOn) applyHorrorToLights(lights);
-    uploadLights(shader, lights);                             // all 3 light types
+    if (horrorOn) applyHorrorToLights(lights);//horror flicker we red 3al copy bas
+    uploadLights(shader, lights);     //send el 3 light types lel shader
 
-    drawScene(scene, shader);                                 // floor + every object
-    bool showPlayer = cameraMode == THIRD_PERSON              // third person: see the player
-                   || currentView != VIEW_NORMAL              // Top / Front / Side: see the player
-                   || camPhase != CAM_IDLE;                   // camera flying to an object: it left the head
-    if (showPlayer) drawPlayer(shader);
+    drawScene(scene, shader);    //floor + kol object
+    bool showPlayer = cameraMode == THIRD_PERSON    //third person shoof el player
+                   || currentView != VIEW_NORMAL   //top/front/side shoof el player
+                   || camPhase != CAM_IDLE;     //cam flying lel object so it left el head
+    if (showPlayer) drawPlayer(shader);//first person no so el body msh bey block el cam
 
-    // ---- 2D pass on top ----
-    beginUI();                                                // depth off, blending on
-    drawViewButtons();                                        // the 4 required buttons
-    drawHUD();                                                // text
-    if (gamePaused) drawPauseMenu();                          // on top of everything (the frozen game shows through)
-    endUI();                                                  // back to 3D settings
+    //2d pass fo2 el 3d
+    beginUI();          //depth off blending on so its aboev
+    drawViewButtons();    //el 4 required buttons
+    drawHUD();       //text
+    if (gamePaused) drawPauseMenu();  //fo2 kol 7aga. frozen game shows through
+    endUI();    //back to 3d settings
 }

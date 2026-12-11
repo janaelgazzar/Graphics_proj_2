@@ -1,94 +1,80 @@
-// Player.cpp: Lab 4's camera movement, but it moves the PLAYER and stays on the ground
-// FROM: Lab 4 Lab4Camera.cpp (processInput, updateCameraVectors, clampPitch, WORLD_UP), marked on each function below
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
 #include "Player.h"
 #include "Input.h"
 #include "Config.h"
 #include "Texture.h"
-#include "CameraViews.h"                                 // NEW: currentView (Front view size trick)
-#include "SceneManager.h"                                // NEW: activeScene(), the room's front edge
+#include "CameraViews.h"                              
+#include "SceneManager.h"                              
+Player player;                                     
 
-Player player;                                            // the real player variable
-
-const glm::vec3 WORLD_UP = glm::vec3(0.0f, 1.0f, 0.0f);   // "up" in our world (Lab 4)
-
-// FROM: Lab 4 updateCameraVectors (front from yaw); NEW: y forced to 0 so walking stays on the ground
-glm::vec3 playerFront() {
-    float yawRad = glm::radians(player.yaw);              // cos/sin work in radians
-    // Lab 4 front vector but with y = 0, so W never makes you fly
+const glm::vec3 WORLD_UP = glm::vec3(0.0f, 1.0f, 0.0f);   //up here is y
+glm::vec3 playerFront() {//which way i face
+    float yawRad = glm::radians(player.yaw);  // cos we sin work in radians fa deg to rad
+    //angle to dir x cos z sin. 0 is 1,0,0 x 90 z 180-x. y 0 so we stay on ground mesh like lab
     return glm::normalize(glm::vec3(std::cos(yawRad), 0.0f, std::sin(yawRad)));
+}    //directuonal length 1 so x speed get distance
+
+glm::vec3 playerRight() {//anhy is my right
+    return glm::normalize(glm::cross(playerFront(), WORLD_UP));   //right isfront x up from lab 4
+}//cross gets dir 90 to both
+
+glm::vec3 playerLookDir() {//where eyes look
+    float yawRad = glm::radians(player.yaw);//left/right angle deg to rad
+    float pitchRad = glm::radians(player.pitch);//up/down angle deg to rad
+    glm::vec3 front;                            //lab 4 updateCameraVectors. empty dir we fill it
+    front.x = std::cos(yawRad) * std::cos(pitchRad);//same as playerFront x bas x cos(pitch) lama abos fo2/ta7t more the dir points forwarrd a2al. shrink with tilt
+    front.y = std::sin(pitchRad);//el far2 3an playerFront up +, down -, straight 0
+    front.z = std::sin(yawRad) * std::cos(pitchRad);//same as x, looking straight up cos 90 0 so mafeesh forward khales
+    return glm::normalize(front);//length 1. used by first person cam we flashlight msh walking
 }
 
-// FROM: Lab 4 updateCameraVectors (g_cameraRight = normalize(cross(front, WORLD_UP)))
-glm::vec3 playerRight() {
-    return glm::normalize(glm::cross(playerFront(), WORLD_UP));   // Lab 4: right = front x up
-}
-
-// FROM: Lab 4 updateCameraVectors (whole function: front from yaw AND pitch)
-glm::vec3 playerLookDir() {
-    float yawRad = glm::radians(player.yaw);
-    float pitchRad = glm::radians(player.pitch);
-    glm::vec3 front;                                      // exactly Lab 4 updateCameraVectors
-    front.x = std::cos(yawRad) * std::cos(pitchRad);
-    front.y = std::sin(pitchRad);
-    front.z = std::sin(yawRad) * std::cos(pitchRad);
-    return glm::normalize(front);
-}
-
-// FROM: Lab 4 resetCamera (put back at a start position and angle)
 void placePlayer(glm::vec3 position, float yaw) {
-    player.position = position;                           // move there
-    player.yaw = yaw;                                     // face that way
-    player.pitch = 0.0f;                                  // look straight ahead
+    player.position = position; 
+    player.yaw = yaw;  // face that way
+    player.pitch = 0.0f;// look straight ahead
 }
-
-// FROM: Lab 4 processInput (W/S/A/D with speed = MOVE_SPEED * deltaTime, arrows change yaw/pitch) + clampPitch
-// NEW: it moves player.position instead of g_cameraPos, and the boundary check at the end
+//hit wall?      s passes men last frame room bound and room walk speed
 bool updatePlayer(float dt, const Boundaries& bounds, float moveSpeed) {
-    float speed = moveSpeed * dt;                         // distance this frame (time-based); NEW: each room has its own speed
-    if (keyHeld(KEY_FORWARD))  player.position += playerFront() * speed;   // W
-    if (keyHeld(KEY_BACKWARD)) player.position -= playerFront() * speed;   // S
-    if (keyHeld(KEY_RIGHT))    player.position += playerRight() * speed;   // D
-    if (keyHeld(KEY_LEFT))     player.position -= playerRight() * speed;   // A
+    float speed = moveSpeed * dt;//distance thsi frame.fps*s
+    if (keyHeld(KEY_FORWARD))  player.position += playerFront() * speed; //w. frame num*m per frame is m/s
+    if (keyHeld(KEY_BACKWARD)) player.position -= playerFront() * speed; //s
+    if (keyHeld(KEY_RIGHT))    player.position += playerRight() * speed; //d
+    if (keyHeld(KEY_LEFT))     player.position -= playerRight() * speed; //a
 
-    float turn = TURN_SPEED * dt;                         // degrees this frame
-    if (keyHeld(GLFW_KEY_LEFT))  player.yaw -= turn;      // arrows turn the view (Lab 4)
+    float turn = TURN_SPEED * dt;// degrees this frame. 90/s *s this frame deg to turn this frame
+    if (keyHeld(GLFW_KEY_LEFT))  player.yaw -= turn;      //arrows turn the view zay el lab
     if (keyHeld(GLFW_KEY_RIGHT)) player.yaw += turn;
     if (keyHeld(GLFW_KEY_UP))    player.pitch += turn;
     if (keyHeld(GLFW_KEY_DOWN))  player.pitch -= turn;
-    if (player.pitch > 89.0f)  player.pitch = 89.0f;      // Lab 4 clampPitch: at 90 lookAt breaks
+    if (player.pitch > 89.0f)  player.pitch = 89.0f;  //zay lab clamp before 90 bec lookup breaks at 90 
     if (player.pitch < -89.0f) player.pitch = -89.0f;
 
-    player.position.y = 0.0f;                             // always on the ground
-    return clampToBounds(bounds, player.position);        // stay inside the room's walls
+    player.position.y = 0.0f;  //floor dayman                           
+    return clampToBounds(bounds, player.position); //stay in room. true law i was out aw hit it
 }
 
-// FROM: Lab 2 (translate * rotate * scale model matrix)
-// NEW: turning the body by (90 - yaw) so it faces the walking direction, lifting the feet onto the floor
+//translate * rotate * scale matrix like lab 2
 void drawPlayer(Shader& shader) {
-    if (!player.model) return;                            // no player model loaded yet
-    // NEW: in the Front view (orthographic, so normally everything keeps its size) the player is drawn smaller
-    // the further she is from the room's front side, like in a perspective picture. Only her size changes;
-    // she stays exactly where she is. size = D / (D + depth) is how perspective shrinks things
-    // (D = how far an imaginary camera would stand in front of the room).
+    if (!player.model) return; //not loaded
     float size = player.scale;
-    if (currentView == VIEW_FRONT) {
-        const float D = 12.0f;                                            // imaginary camera 12 m in front
-        float depth = activeScene().sceneMax.z - player.position.z;       // 0 at the front side, grows going in
-        if (depth < 0.0f) depth = 0.0f;
-        size *= D / (D + depth);                                          // corridor: ~0.75 at the start, ~0.4 at the far end
-    }
-    float lift = -player.model->boxMin.y * size;          // raise it so the feet touch the floor
-    // turn the body to face the walking direction: a model facing +Z needs (90 - yaw) degrees around Y
-    float bodyAngle = 90.0f - player.yaw + player.modelYawOffset;
-    glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(model, player.position + glm::vec3(0.0f, lift, 0.0f));   // move to the player
-    model = glm::rotate(model, glm::radians(bodyAngle), WORLD_UP);                  // face forward
-    model = glm::scale(model, glm::vec3(size));                                     // size (smaller far away in the Front view)
-    shader.setMat4("model", model);
-    shader.setVec3("tint", glm::vec3(1.0f));              // normal colours
-    shader.setVec3("screenTint", glm::vec3(1.0f));        // NEW: no screen colour either
-    bindNoShine(shader);
+    if (currentView == VIEW_FRONT) {//shrink eventhough ortho to show el movement
+        const float D = 12.0f;   // aken cam 12 m odam room  
+                                 //front                                  
+        float depth = activeScene().sceneMax.z - player.position.z; //how far into the room i am 0 at the front side we grows going in
+        if (depth < 0.0f) depth = 0.0f;//mab2ash odam this edge
+        size *= D / (D + depth); //12/12 odam fa 1
+    }                         //modet ptr so arrow mesh . //models low point
+    float lift = -player.model->boxMin.y * size;  // raise it so the feet touch the floor
+    // turn the body to face the walking direction law facing z needs 90-yaw around y
+    float bodyAngle = 90.0f - player.yaw + player.modelYawOffset;//tany beta3 0 . law ana -z yaw -90 so 180 faces me z to -z
+    glm::mat4 model = glm::mat4(1.0f);//identity no change
+    model = glm::translate(model, player.position + glm::vec3(0.0f, lift, 0.0f));   // move to the player to floor 3
+    model = glm::rotate(model, glm::radians(bodyAngle), WORLD_UP);    // face forward rot around y.matrix angle axis 2
+    model = glm::scale(model, glm::vec3(size));      // size smaller lamaa b3ed fel front 1 
+    shader.setMat4("model", model);//send matrix to shader.x corner of model so movement or keda applied to shole model
+    shader.setVec3("tint", glm::vec3(1.0f));  // normal colours bec model colorx1
+    shader.setVec3("screenTint", glm::vec3(1.0f));  //used for heart monitor and alarm thing.reset so dr doesnt glow with amp masaan
+    bindNoShine(shader);//black texture no shine
     player.model->Draw(shader);
 }
