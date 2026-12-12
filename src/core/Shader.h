@@ -1,76 +1,73 @@
 #pragma once
-// Shader.h
-// FROM: Model Loading lab shader.h (whole class, same code; Lab 5 shader.h is the same idea)
-// Reads a .vert and a .frag file, compiles + links them, and has setters to send uniforms.
-// learnopengl.com/Getting-started/Shaders ("Our own shader class")
-
-#include <glad/glad.h>           // OpenGL functions
-#include <glm/glm.hpp>           // vec3, mat4
-
+#include <glad/glad.h>          
+#include <glm/glm.hpp>           
 #include <string>
-#include <fstream>               // ifstream: read a file
-#include <sstream>               // stringstream: turn the file into one string
-#include <iostream>              // print errors
+#include <fstream>               
+#include <sstream>               
+#include <iostream>
+
+ //Vertex shader: runs once per vertex, the corners of the triangles and decides where each one goes on screen
+ //Fragment shader: runs once per pixel, decides what colour each pixel is
 
 class Shader
 {
 public:
-    unsigned int ID;             // the OpenGL program id
+    unsigned int ID;//the program ID that OpenGL uses to refer to this shader program
 
-    Shader(const char* vertexPath, const char* fragmentPath)
+    Shader(const char* vertexPath, const char* fragmentPath) //constructor: takes the paths to the two shader files, compiles them and links them into a program
     {
-        // 1. read both shader files into strings
+        //1.read the shader source code from the files
         std::string vertexCode;
         std::string fragmentCode;
         std::ifstream vShaderFile;
         std::ifstream fShaderFile;
-        vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);   // make a missing file throw an error
+        vShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);//make a missing file throw an error
         fShaderFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-        try
+        try //open the files and read them into strings
         {
-            vShaderFile.open(vertexPath);                 // open the files
+            vShaderFile.open(vertexPath);                
             fShaderFile.open(fragmentPath);
-            std::stringstream vShaderStream, fShaderStream;
-            vShaderStream << vShaderFile.rdbuf();         // copy the whole file into the stream
+            std::stringstream vShaderStream, fShaderStream;//create string streams to hold the file contents
+            vShaderStream << vShaderFile.rdbuf();//copy the whole file into the stream
             fShaderStream << fShaderFile.rdbuf();
-            vShaderFile.close();
+            vShaderFile.close();//close the files
             fShaderFile.close();
-            vertexCode = vShaderStream.str();             // stream -> string
+            vertexCode = vShaderStream.str();//convert the stream into a string
             fragmentCode = fShaderStream.str();
         }
-        catch (std::ifstream::failure& e)
+        catch (std::ifstream::failure& e)//if the file couldn't be read, print an error
         {
             std::cout << "ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ: " << vertexPath << " / " << fragmentPath << std::endl;
         }
-        const char* vShaderCode = vertexCode.c_str();     // OpenGL wants a C string
+        const char* vShaderCode = vertexCode.c_str();//convert the string into a C-style string for OpenGL
         const char* fShaderCode = fragmentCode.c_str();
 
-        // 2. compile the two shaders
-        unsigned int vertex, fragment;
-        vertex = glCreateShader(GL_VERTEX_SHADER);        // make an empty vertex shader
-        glShaderSource(vertex, 1, &vShaderCode, NULL);    // give it the code
-        glCompileShader(vertex);                          // compile it
-        checkCompileErrors(vertex, "VERTEX");             // print errors if the GLSL has a mistake
+        //2.compile the two shaders
+        unsigned int vertex, fragment;//the two shader objects
+        vertex = glCreateShader(GL_VERTEX_SHADER);//make an empty vertex shader
+        glShaderSource(vertex, 1, &vShaderCode, NULL);//give it the code
+        glCompileShader(vertex);//compile it
+        checkCompileErrors(vertex, "VERTEX");
 
-        fragment = glCreateShader(GL_FRAGMENT_SHADER);    // same for the fragment shader
+        fragment = glCreateShader(GL_FRAGMENT_SHADER);//same for the fragment shader
         glShaderSource(fragment, 1, &fShaderCode, NULL);
         glCompileShader(fragment);
         checkCompileErrors(fragment, "FRAGMENT");
 
-        // 3. link them into one program
-        ID = glCreateProgram();
-        glAttachShader(ID, vertex);
-        glAttachShader(ID, fragment);
-        glLinkProgram(ID);
-        checkCompileErrors(ID, "PROGRAM");
+        //3.link them into one program
+        ID = glCreateProgram();//make an empty program
+        glAttachShader(ID, vertex);//attach the vertex shader to it
+        glAttachShader(ID, fragment);//attach the fragment shader to it
+        glLinkProgram(ID);//link the program
+        checkCompileErrors(ID, "PROGRAM");//check for linking errors
 
-        glDeleteShader(vertex);                           // linked into the program, not needed anymore
+        glDeleteShader(vertex);
         glDeleteShader(fragment);
     }
 
-    void use() const { glUseProgram(ID); }                // "draw with this shader from now on"
+    void use() const { glUseProgram(ID); }//activate the shader program
 
-    // setters: find the uniform by name, then send the value
+    //setters
     void setBool(const std::string& name, bool value) const   { glUniform1i(glGetUniformLocation(ID, name.c_str()), (int)value); }
     void setInt(const std::string& name, int value) const     { glUniform1i(glGetUniformLocation(ID, name.c_str()), value); }
     void setFloat(const std::string& name, float value) const { glUniform1f(glGetUniformLocation(ID, name.c_str()), value); }
@@ -81,23 +78,23 @@ public:
     void setMat4(const std::string& name, const glm::mat4& mat) const   { glUniformMatrix4fv(glGetUniformLocation(ID, name.c_str()), 1, GL_FALSE, &mat[0][0]); }
 
 private:
-    // prints the GLSL error message if compiling or linking failed
+    //prints the GLSL error message if compiling or linking failed
     void checkCompileErrors(GLuint shader, std::string type)
     {
         GLint success;
         GLchar infoLog[1024];
         if (type != "PROGRAM")
         {
-            glGetShaderiv(shader, GL_COMPILE_STATUS, &success);          // did it compile?
+            glGetShaderiv(shader, GL_COMPILE_STATUS, &success);//did it compile?
             if (!success)
             {
-                glGetShaderInfoLog(shader, 1024, NULL, infoLog);         // get the error text
+                glGetShaderInfoLog(shader, 1024, NULL, infoLog);//get the error text
                 std::cout << "ERROR::SHADER_COMPILATION_ERROR of type: " << type << "\n" << infoLog << std::endl;
             }
         }
         else
         {
-            glGetProgramiv(shader, GL_LINK_STATUS, &success);            // did it link?
+            glGetProgramiv(shader, GL_LINK_STATUS, &success);//did it link?
             if (!success)
             {
                 glGetProgramInfoLog(shader, 1024, NULL, infoLog);

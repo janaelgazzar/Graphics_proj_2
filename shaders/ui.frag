@@ -7,6 +7,6 @@ uniform float u_Highlight;                 // 0 = normal, 1 = fully yellow, in b
 
 void main()
 {
-    vec3 finalColor = mix(u_Color.rgb, vec3(1.0, 1.0, 0.0), u_Highlight);   // Lab 3: towards yellow
+    vec3 finalColor = mix(u_Color.rgb, vec3(1.0, 1.0, 0.0), u_Highlight);   //towards yellow
     FragColor = vec4(finalColor, u_Color.a);
 }
