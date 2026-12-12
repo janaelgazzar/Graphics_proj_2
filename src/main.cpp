@@ -1,66 +1,63 @@
-// main.cpp: same skeleton as Project 1 main.cpp and Lab 1. Only new thing: the depth test (needed in 3D).
-// FROM: Lab 1 main.cpp (glfwInit, window hints, create window, glad, glViewport)
-// FROM: Project 1 main.cpp (same code with comments, OpenGL 3.3 instead of the labs' 4.3, the game loop order)
-#include <glad/glad.h>           // must come before GLFW; finds the OpenGL functions on this computer
-#include <GLFW/glfw3.h>          // window + keyboard
-#include <iostream>              // error messages
-#include "Config.h"
-#include "GameTime.h"
-#include "Input.h"
-#include "Game.h"
-#include "Sound.h"
+#include <glad/glad.h>           //lazem abl GLFW. finds el opengl functions 3ala el pc
+#include <GLFW/glfw3.h>          //window + keyboard
+#include <iostream>              //error messages
+#include "Config.h"//SCREEN_W, SCREEN_H
+#include "GameTime.h"//deltaTime
+#include "Input.h"//keys we mouse
+#include "Game.h"//init, update, draw
+#include "Sound.h"//shutdownSound
+//same skeleton as project 1 we lab 1. new bas: el depth test for 3d
 
-void framebufferSizeCallback(GLFWwindow* window, int width, int height) {   // GLFW calls this when the window is resized
-    glViewport(0, 0, width, height);                                         // draw on the whole new window
+void framebufferSizeCallback(GLFWwindow* window, int width, int height) {   //GLFW calls it lama el window resized. window = el window, width/height = new size in px
+    glViewport(0, 0, width, height);                                         //draw 3ala el whole new window
 }
 
 int main() {
-    glfwInit();                                                      // turn GLFW on
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);                   // OpenGL 3.3 ...
+    glfwInit();                                                      //turn GLFW on
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);                   //opengl 3.3
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);   // ... core profile (project rule)
+    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);   //core profile (project rule) modern bas
 #ifdef __APPLE__
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);             // required on Mac
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);             //mac needs it
 #endif
 
-    GLFWwindow* window = glfwCreateWindow(SCREEN_W, SCREEN_H, "Project 2 - 3D World", nullptr, nullptr);   // open the window
-    if (!window) {
+    GLFWwindow* window = glfwCreateWindow(SCREEN_W, SCREEN_H, "Project 2 - 3D World", nullptr, nullptr);   //open el window 1280x720 with a title
+    if (!window) {//failed
         std::cout << "Failed to create window" << std::endl;
-        glfwTerminate();
-        return -1;
+        glfwTerminate();//close GLFW
+        return -1;//end with error
     }
-    glfwMakeContextCurrent(window);                                  // draw into this window
-    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback); // run the function above on resize
+    glfwMakeContextCurrent(window);                                  //draw into this window
+    glfwSetFramebufferSizeCallback(window, framebufferSizeCallback); //run el function fo2 on resize
 
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {       // glad finds all OpenGL commands
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {       //glad finds kol el opengl commands
         std::cout << "Failed to load GLAD" << std::endl;
         return -1;
     }
 
-    int w, h;
-    glfwGetFramebufferSize(window, &w, &h);                          // real pixel size (Mac Retina is bigger)
-    glViewport(0, 0, w, h);
+    int w, h;//window size in px
+    glfwGetFramebufferSize(window, &w, &h);                          //real px size (mac retina bigger)
+    glViewport(0, 0, w, h);//draw 3ala el whole window
 
-    // FROM: Lab 4 Lab4Camera.cpp main() and Model Loading main.cpp (glEnable(GL_DEPTH_TEST))
-    glEnable(GL_DEPTH_TEST);                                         // 3D: near things hide far things
+    glEnable(GL_DEPTH_TEST);                                         //3d: near things hide far things (lab 4)
 
-    initInput(window);                                               // start reading keys
-    initGame();                                                      // shader, models, scenes
+    initInput(window);                                               //start reading keys
+    initGame();                                                      //shader, models, rooms
 
-    // FROM: Project 1 main.cpp (loop: time -> input -> update -> draw -> swap -> poll)
-    while (!glfwWindowShouldClose(window)) {                         // every loop = one frame
-        updateTime();                                                // deltaTime for this frame
-        updateInput();                                               // read keyboard + mouse
-        updateGame(deltaTime);                                       // move things
+    //loop: time -> input -> update -> draw -> swap -> poll
+    while (!glfwWindowShouldClose(window)) {                         //kol loop = 1 frame. stops lama el window closes
+        updateTime();                                                //deltaTime of this frame
+        updateInput();                                               //read keyboard + mouse
+        updateGame(deltaTime);                                       //move things
 
-        glfwGetFramebufferSize(window, &w, &h);                      // window may have been resized
-        drawGame(w, h);                                              // draw everything
+        glfwGetFramebufferSize(window, &w, &h);                      //window may have been resized
+        drawGame(w, h);                                              //draw kol 7aga
 
-        glfwSwapBuffers(window);                                     // show the new frame
-        glfwPollEvents();                                            // let GLFW check for key presses / closing
+        glfwSwapBuffers(window);                                     //show el new frame (we draw in a back buffer then swap)
+        glfwPollEvents();                                            //GLFW checks keys / closing
     }
 
-    shutdownSound();                                                 // stop the sound system (Project 1)
-    glfwTerminate();                                                 // close the window and free memory
-    return 0;
+    shutdownSound();                                                 //stop el sound system
+    glfwTerminate();                                                 //close el window we free memory
+    return 0;//ended normally
 }

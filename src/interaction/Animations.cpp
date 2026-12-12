@@ -1,115 +1,111 @@
-// Animations.cpp
-// FROM: Lab 2 main.cpp render loop (offsetX = sin(t) for translate, glm::rotate, pulse = 0.75 + 0.25*sin(2t) for scale,
-//       r/g/b = sin(t) sent to u_Tint for colour). Same ideas, on a 3D object's extras instead of a 2D triangle.
-// NEW: 0.5 - 0.5*cos(t) instead of sin(t), so every animation starts at 0 (no jump on the first frame)
 #include <cmath>
 #include "Animations.h"
-#include <glm/glm.hpp>            // glm::clamp, glm::min
+#include <glm/glm.hpp>            //glm::clamp, glm::min
+//same ideas as lab 2 (sin for move, rotate, pulse for scale, tint for colour) bas 3ala a 3d object
 
-Animation rotateAnim(float degreesPerSecond) {
-    Animation a;
+Animation rotateAnim(float degreesPerSecond) {//degreesPerSecond = spin speed
+    Animation a;//new animation with el default values
     a.type = ANIM_ROTATE;
     a.amount = degreesPerSecond;
     return a;
 }
 
-Animation moveAnim(glm::vec3 direction, float distance) {
+Animation moveAnim(glm::vec3 direction, float distance) {//direction = which way, distance = how far
     Animation a;
     a.type = ANIM_TRANSLATE;
-    a.direction = glm::normalize(direction);      // length 1, so distance alone sets how far
+    a.direction = glm::normalize(direction);      //length 1 so distance bas decides how far
     a.amount = distance;
     return a;
 }
 
-Animation scaleAnim(float extraSize) {
+Animation scaleAnim(float extraSize) {//extraSize = how much bigger (0.35 = 35%)
     Animation a;
     a.type = ANIM_SCALE;
     a.amount = extraSize;
     return a;
 }
 
-Animation colorAnim(glm::vec3 color) {
+Animation colorAnim(glm::vec3 color) {//color = colour to fade to
     Animation a;
     a.type = ANIM_COLOR;
     a.color = color;
     return a;
 }
 
-// NEW: like rotateAnim, but it opens to a fixed angle and closes again instead of spinning (for doors,
-// whose model pivot is on the hinge so turning around Y swings them)
-// The axis is (0,1,0) for doors and chairs (turn around Y) or (0,0,1) for a lid hinged along Z.
-Animation swingAnim(float maxDegrees, glm::vec3 axis) {
+//zay rotate bas opens to a fixed angle we closes instead of spinning (doors, pivot 3and el hinge)
+//axis (0,1,0) lel doors we chairs, (0,0,1) for a lid along z
+Animation swingAnim(float maxDegrees, glm::vec3 axis) {//maxDegrees = how far it opens, axis = turns around eh
     Animation a;
     a.type = ANIM_SWING;
     a.amount = maxDegrees;
-    a.direction = axis;                           // which of x / y / z it turns around
+    a.direction = axis;                           //x, y or z it turns around
     return a;
 }
 
-// NEW: like moveAnim, but while it is held up it also turns a little left and right (like looking at it in your hand)
-Animation liftAnim(glm::vec3 direction, float distance, float swingDegrees) {
+//zay move bas while held it turns shwaya left we right (like looking at it in your hand)
+Animation liftAnim(glm::vec3 direction, float distance, float swingDegrees) {//direction = lift which way, distance = how high, swingDegrees = turn amount
     Animation a;
     a.type = ANIM_LIFT;
-    a.direction = glm::normalize(direction);
+    a.direction = glm::normalize(direction);//length 1
     a.amount = distance;
     a.swing = swingDegrees;
     return a;
 }
 
-// NEW: nothing moves, it just keeps "playing" (so the camera stays at the object) until it is stopped.
-// Used by the notice board: the chart stays open until E is pressed again.
+//nothing moves, it keeps playing so el cam stays at el object le7ad it is stopped
+//notice board: el chart stays open le7ad E pressed again
 Animation holdAnim() {
     Animation a;
     a.type = ANIM_HOLD;
-    a.duration = 1.0e6f;                          // practically forever; InteractionSystem stops it on E
+    a.duration = 1.0e6f;                          //basically forever. InteractionSystem stops it on E
     return a;
 }
 
-// NEW: like colorAnim, but only the screens change colour (screenTint), and they blink on/off like an alarm
-Animation screenAlarmAnim(glm::vec3 color) {
+//zay colorAnim bas el screens bas change colour (screenTint) we blink on/off like an alarm
+Animation screenAlarmAnim(glm::vec3 color) {//color = blink colour
     Animation a;
     a.type = ANIM_SCREEN_ALARM;
     a.color = color;
     return a;
 }
 
-bool animComingBack(const Animation& anim) {
-    return !anim.playing || anim.time >= anim.duration - ANIM_RAMP;
+bool animComingBack(const Animation& anim) {//anim = el animation
+    return !anim.playing || anim.time >= anim.duration - ANIM_RAMP;//stopped or fel a5er 0.45 sec (going back)
 }
 
-void startAnimation(Animation& anim) {
-    anim.time = 0.0f;                             // from the beginning
-    anim.playing = true;
+void startAnimation(Animation& anim) {//anim = el animation to start
+    anim.time = 0.0f;                             //men el awel
+    anim.playing = true;//start
 }
 
-void updateAnimation(Animation& anim, SceneObject& obj, float dt) {
-    if (!anim.playing) return;
-    anim.time += dt;                              // time-based
-    float t = anim.time;
-    // NEW: "go, hold, come back": 0 -> 1 in the first 0.8 s, stays at 1, back to 0 in the last 0.8 s,
-    // so a lid or door stays open long enough to see it. smoothstep makes it start and stop gently.
-    float ramp = glm::clamp(glm::min(t, anim.duration - t) / ANIM_RAMP, 0.0f, 1.0f);   // ANIM_RAMP s to go and to come back
-    float wave = ramp * ramp * (3.0f - 2.0f * ramp);
+void updateAnimation(Animation& anim, SceneObject& obj, float dt) {//anim = el animation, obj = el object it moves, dt = sec since last frame
+    if (!anim.playing) return;//not playing do nothing
+    anim.time += dt;                              //time based so same speed 3ala kol pc
+    float t = anim.time;//short name
+    //go, hold, come back: 0 -> 1 fel awel 0.45 sec, stays 1, back to 0 fel a5er 0.45 sec
+    //min(t, duration - t) = time men el nearest end, / ramp then clamp between 0 and 1
+    float ramp = glm::clamp(glm::min(t, anim.duration - t) / ANIM_RAMP, 0.0f, 1.0f);
+    float wave = ramp * ramp * (3.0f - 2.0f * ramp);//smoothstep: starts we stops gently
 
     if (anim.type == ANIM_ROTATE)
-        obj.extraRotation.y = anim.amount * t;                        // keeps spinning (Lab 2 glm::rotate over time)
+        obj.extraRotation.y = anim.amount * t;                        //keeps spinning. speed * time = angle
     else if (anim.type == ANIM_TRANSLATE)
-        obj.offset = anim.direction * (anim.amount * wave);           // slides out and back (Lab 2 offsetX)
+        obj.offset = anim.direction * (anim.amount * wave);           //slides out we back
     else if (anim.type == ANIM_SCALE)
-        obj.extraScale = 1.0f + anim.amount * wave;                   // grows and shrinks (Lab 2 pulse)
+        obj.extraScale = 1.0f + anim.amount * wave;                   //grows we shrinks. 1 = normal size
     else if (anim.type == ANIM_COLOR)
-        obj.tint = glm::mix(glm::vec3(1.0f), anim.color, wave);       // white -> colour -> white (Lab 2 u_Tint)
+        obj.tint = glm::mix(glm::vec3(1.0f), anim.color, wave);       //white (no change) -> colour -> white
     else if (anim.type == ANIM_SWING)
-        obj.extraRotation = anim.direction * (anim.amount * wave);   // NEW: opens to amount degrees, then closes
-    else if (anim.type == ANIM_LIFT) {                                // NEW: lifted, turned a bit while held, put back
-        obj.offset = anim.direction * (anim.amount * wave);
-        obj.extraRotation.y = anim.swing * std::sin(t * 3.0f) * wave;
+        obj.extraRotation = anim.direction * (anim.amount * wave);   //opens to amount deg then closes
+    else if (anim.type == ANIM_LIFT) {                                //lifted, turns a bit, put back
+        obj.offset = anim.direction * (anim.amount * wave);//goes up
+        obj.extraRotation.y = anim.swing * std::sin(t * 3.0f) * wave;//turns left we right while held
     }
-    else if (anim.type == ANIM_SCREEN_ALARM) {                        // NEW: screens blink red ~2.5 times a second
-        float blink = (std::sin(t * 2.0f * 3.14159f * 2.5f) > 0.0f) ? 1.0f : 0.0f;   // on/off
-        obj.screenTint = glm::mix(glm::vec3(1.0f), anim.color, wave * blink);
+    else if (anim.type == ANIM_SCREEN_ALARM) {                        //screens blink ~2.5 times a sec
+        float blink = (std::sin(t * 2.0f * 3.14159f * 2.5f) > 0.0f) ? 1.0f : 0.0f;   //sin positive = on, negative = off
+        obj.screenTint = glm::mix(glm::vec3(1.0f), anim.color, wave * blink);//screen colour bas
     }
 
-    if (anim.time >= anim.duration)               // played long enough
-        anim.playing = false;                     // InteractionSystem then resets the object
+    if (anim.time >= anim.duration)               //played enough
+        anim.playing = false;                     //stop. InteractionSystem then resets el object
 }

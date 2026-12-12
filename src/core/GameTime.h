@@ -1,8 +1,8 @@
 #pragma once
-// GameTime.h  (not Time.h: on Windows that name hides the system <time.h> and breaks the build)
-// deltaTime = seconds since the last frame, so movement is the same speed on every computer (Lab 4 deltaTime)
+//GameTime.h msh Time.h 3ashan windows already has <time.h> we el name breaks el build
+//deltaTime = sec since last frame so movement same speed 3ala kol pc (lab 4)
 
-extern float deltaTime;   // seconds the last frame took (multiply every speed by this)
-extern float totalTime;   // seconds since the game started (used for animations, flicker, sin waves)
+extern float deltaTime;   //sec el last frame took. multiply kol speed by it
+extern float totalTime;   //sec since el game started
 
-void updateTime();        // call once at the start of every frame
+void updateTime();        //call once fel awel kol frame

@@ -1,14 +1,13 @@
 #pragma once
-// Button.h: a clickable box with a label (used by the pause menu)
-// FROM: Project 1 Button.h (same struct and functions)
+//clickable box with a label (pause menu uses it). same as project 1
 #include <string>
 
 struct Button {
-    float x, y;            // centre of the button in screen pixels
-    float w, h;            // size
-    std::string label;     // text on it
+    float x, y;            //center of el button in screen px
+    float w, h;            //width we height
+    std::string label;     //text on it
 };
 
-bool isHovered(const Button& b);   // mouse is over it
-bool isClicked(const Button& b);   // clicked this frame (plays the click sound)
-void drawButton(const Button& b);  // inside beginUI() / endUI()
+bool isHovered(const Button& b);   //mouse fo2 it? b = el button
+bool isClicked(const Button& b);   //clicked this frame (plays click sound). b = el button
+void drawButton(const Button& b);  //draw it between beginUI/endUI. b = el button

@@ -91,8 +91,8 @@ void updateGame(float dt) {
     scene.lights.spot.direction = playerLookDir();//points fein ma babos incl up/down
 }
 
-void drawGame(int fbWidth, int fbHeight) {//show it kol frame
-    Scene& scene = activeScene();
+void drawGame(int fbWidth, int fbHeight) {//show it kol frame. fbWidth/fbHeight = window size in px
+    Scene& scene = activeScene();//el room e7na feeha
     glm::vec3 bg = scene.clearColor;      //bg colour of el room
     if (horrorOn) bg = bg * 0.5f + glm::vec3(0.08f, 0.0f, 0.0f);   //horror: half darker + shwayet red
     glClearColor(bg.r, bg.g, bg.b, 1.0f);//colour to clear with

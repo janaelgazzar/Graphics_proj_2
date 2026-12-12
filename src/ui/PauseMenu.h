@@ -1,9 +1,8 @@
 #pragma once
-// PauseMenu.h: opened with Esc during the game. Buttons: volume - / +, music on/off, effects on/off, continue, quit
-// FROM: Project 1 PauseMenu.h + SoundMenu (both menus in one screen here)
+//opens with esc. buttons: volume - / +, music on/off, effects on/off, continue, quit (project 1)
 
-extern bool gamePaused;      // true while the menu is open (the game is frozen)
+extern bool gamePaused;      //true while el menu open (game frozen)
 
-void togglePause();          // Esc
-void updatePauseMenu();      // button clicks (only while paused)
-void drawPauseMenu();        // inside beginUI() / endUI(), on top of the frozen game
+void togglePause();          //esc
+void updatePauseMenu();      //button clicks (while paused bas)
+void drawPauseMenu();        //draw fo2 el frozen game between beginUI/endUI
